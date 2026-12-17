@@ -157,3 +157,31 @@ python -m unittest discover -s tests -p "test_*.py"
 4. 海报需要 Pillow（本机 13.0.0）；缺 Pillow 时 `recap` 报明确错误。字体使用系统微软雅黑（`msyhbd.ttc/msyh.ttc`，Windows 自带），非 Windows 自动回退到 Noto CJK。
 5. `h264_nvenc` 仅确认编码器存在，未做真实加速测试；默认仍 libx264。`recap` 的 `trend` 直接展示归档 IQ，不做跨日绝对比较（报告已注明 score_version=unknown）。
 6. 旧 `DESIGN.md`（重建版）已被 v1.0 替换；旧 `HANDOFF.md` / `docs/M0_REPORT.md` / `docs/TEST_REPORT.md` 描述的是旧 `snowboard.py` 实现，保留备查。
+
+---
+
+## 8. 真实素材验证（2026-12-17 录制，G:\DCIM\CAM_001 → media/original）
+
+今天录的 4 段素材（8 个文件，共 7.4GB）已从 `G:\DCIM\CAM_001` 复制到 `media/original/`（只读复制，G 盘未动），并用真实文件完成素材索引与元数据核验。
+
+| 编号 | 文件名时间(+08:00) | 容器 creation_time(UTC) | 规格 | 时长 | LRF 代理 |
+|---|---|---|---|---|---|
+| 0073 | 11:27:26 | 03:27:27Z（= 11:27:27，+1s） | **MP4 平面** 3840×2160 HEVC 29.41fps | 16.171s | 1280×720 16.171s（差 0ms） |
+| 0074 | 11:29:04 | 03:29:05Z（= 11:29:05，+1s） | **OSV 双鱼眼** 2×3000×3000 HEVC 50fps | 170.773s | 2048×1024 170.760s（差 13ms） |
+| 0075 | 11:39:41 | 03:39:42Z（= 11:39:42，+1s） | **OSV 双鱼眼** 2×3000×3000 HEVC 50fps | 138.859s | 2048×1024 138.840s（差 19ms） |
+| 0076 | 12:32:41 | 04:32:42Z（= 12:32:42，+1s） | **OSV 双鱼眼** 2×3000×3000 HEVC 50fps | 125.867s | 2048×1024 125.880s（差 13ms） |
+
+实测结论：
+
+- **拍摄时间来源**：Osmo 360 在 OSV / MP4 / LRF 容器里写入的 `creation_time` 是 **UTC（带 Z）**，比文件名本地时间晚 1 秒（命名取整秒差）；`snowboard ingest` 优先采用带时区的元数据时间（`start_source=metadata`），与文件名相差 1s 在 2s 容差内，不告警。
+- **OSV 不能直接当成片源**：双鱼眼 2×3000×3000@50fps，需要 DJI Studio 拼接/取景导出成平面或竖屏 MP4。
+- **LRF 也不是等距柱状**：并排双鱼眼 2048×1024 h264 25fps（带音频），只能当低清预览/校时代理；与 OSV 时长差 ≤19ms，时间轴一致。
+- **0073 是相机直出的平面 MP4**（4K HEVC 16.17s，自拍画面），可直接进渲染链路。
+- 真实素材抽帧：`out/real_lrf_0074_frame.png`、`out/real_mp4_0073_frame.png`。
+
+代码适配：`sync.filter_proxy_assets()` —— LRF 与同源主素材（OSV/MP4）时间重叠时不再误报 `conflict`：成片默认剔除 LRF 用主素材；`select --proxy` 预览模式优先用 LRF（EDL 带预览告警）。测试增至 **163 条全过**。
+
+仍未完成（需要你）：
+
+1. **DJI Studio 未安装** → OSV 拼接/取景导出（0074–0076 → 平面/竖屏 MP4）还没法做；装好后我可以按这个流程接：`ingest --media <导出目录> → sync → select → render --bookends → recap`。
+2. **2026-12-17 的 Heygo 数据未归档**（本会话没有 Heygo MCP 连接器，`data/raw/heygo` 最新只到 12-15）→ 今天的素材还不能按分段自动选片；从 Heygo 客户端导出 12-17 的 `get_day` / `get_run` JSON 后可用 `python -m snowboard archive --date 2026-12-17 --from-json <路径>` 导入。

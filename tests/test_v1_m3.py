@@ -156,6 +156,24 @@ class EdlM3Tests(_Base):
         self.assertEqual([c["timeline_in_s"] for c in edl["clips"]], [0.0, 6.0, 16.0])
         self.assertEqual(edl["selection"]["achieved_duration_s"], 26.0)
 
+    def test_lrf_proxy_duplicate_not_conflict_and_prefer_proxy(self):
+        lrf = AssetWindow("ast_lrf", None, CAM, 180000, "lrf")
+        main = AssetWindow("ast_main", None, CAM, 180000, "mp4")
+        # 默认成片：剔除与主素材重叠的 LRF，不再报重复冲突
+        edl = build_edl(self.conn, date="2026-12-15", preset_name="tiktok_30s", cfg=self.cfg,
+                        run_index=7, calibration=_calib(), assets=[lrf, main])
+        self.assertTrue(edl["clips"])
+        self.assertTrue(all(c["asset_id"] == "ast_main" for c in edl["clips"]))
+        # 预览模式：优先用 LRF
+        edl2 = build_edl(self.conn, date="2026-12-15", preset_name="tiktok_30s", cfg=self.cfg,
+                         run_index=7, calibration=_calib(), assets=[lrf, main], prefer_proxy=True)
+        self.assertTrue(all(c["asset_id"] == "ast_lrf" for c in edl2["clips"]))
+        self.assertTrue(any("LRF" in w for w in edl2["warnings"]))
+        # 只有 LRF 没有主素材时仍保留 LRF
+        edl3 = build_edl(self.conn, date="2026-12-15", preset_name="tiktok_30s", cfg=self.cfg,
+                         run_index=7, calibration=_calib(), assets=[lrf])
+        self.assertTrue(all(c["asset_id"] == "ast_lrf" for c in edl3["clips"]))
+
     def test_cache_key_changes_with_edl_and_options_not_generated_at(self):
         edl = build_edl(self.conn, date="2026-12-15", preset_name="tiktok_30s", cfg=self.cfg,
                         run_index=7, calibration=_calib(), assets=[ASSET])

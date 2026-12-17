@@ -308,3 +308,35 @@ def asset_windows_from_db(conn) -> list[AssetWindow]:
             duration_ms=int(r["duration_ms"]), kind=r["kind"],
         ))
     return out
+
+
+def _windows_overlap(a: AssetWindow, b: AssetWindow) -> bool:
+    a0 = a.camera_start.timestamp()
+    a1 = a0 + a.duration_ms / 1000.0
+    b0 = b.camera_start.timestamp()
+    b1 = b0 + b.duration_ms / 1000.0
+    inter = min(a1, b1) - max(a0, b0)
+    return inter > 0.5 * min(a.duration_ms, b.duration_ms) / 1000.0
+
+
+def filter_proxy_assets(windows: list[AssetWindow], *, prefer_proxy: bool = False) -> list[AssetWindow]:
+    """处理 LRF 低清代理与同源主素材（OSV / MP4）重叠的重复覆盖。
+
+    - 默认（成片）：剔除与主素材重叠的 LRF，避免被误判为「重复素材冲突」；
+      若某段只有 LRF 没有主素材，则保留 LRF（会在告警里提示）。
+    - ``prefer_proxy=True``（低清预览）：对存在 LRF 的时段只保留 LRF，剔除重叠的主素材。
+    """
+    lrf = [w for w in windows if w.kind == "lrf"]
+    main = [w for w in windows if w.kind != "lrf"]
+    if not lrf:
+        return list(windows)
+    out: list[AssetWindow] = []
+    for w in windows:
+        if w.kind == "lrf":
+            if prefer_proxy or not any(_windows_overlap(w, m) for m in main):
+                out.append(w)
+        else:
+            if prefer_proxy and any(_windows_overlap(w, l) for l in lrf):
+                continue
+            out.append(w)
+    return out

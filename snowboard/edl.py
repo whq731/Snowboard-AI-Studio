@@ -228,11 +228,15 @@ def build_edl(
     assets: Optional[list[AssetWindow]] = None,
     sort: Optional[str] = None,
     playback_rate: float = 1.0,
+    prefer_proxy: bool = False,
     now: Optional[datetime] = None,
 ) -> dict:
-    """生成一条竖屏成片的 EDL v1（并返回 dict，不写文件）。"""
+    """生成一条竖屏成片的 EDL v1（并返回 dict，不写文件）。
+
+    ``prefer_proxy=True``：使用 LRF 低清代理素材（仅用于快速预览）。
+    """
     from .config import get_preset
-    from .sync import asset_windows_from_db, load_latest_calibration
+    from .sync import asset_windows_from_db, filter_proxy_assets, load_latest_calibration
 
     preset = get_preset(cfg, preset_name)
     if sort is None:
@@ -249,6 +253,9 @@ def build_edl(
     all_assets = assets if assets is not None else asset_windows_from_db(conn)
     if not all_assets:
         raise EdlError("素材库为空：请先运行 ingest --media <素材目录> 建立素材索引")
+    all_assets = filter_proxy_assets(all_assets, prefer_proxy=prefer_proxy)
+    if not all_assets:
+        raise EdlError("没有可用素材（LRF 代理与主素材过滤后为空）")
 
     calib = calibration if calibration is not None else load_latest_calibration(conn, date)
     calib_warning = None
@@ -263,6 +270,8 @@ def build_edl(
     warnings: list[str] = []
     if calib_warning:
         warnings.append(calib_warning)
+    if prefer_proxy:
+        warnings.append("预览模式：优先使用 LRF 低清代理素材（画质较低，仅用于预览/校时）")
 
     score_version = run["score_version"]
     pool = load_day_segments(conn, date, score_version)
