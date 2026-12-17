@@ -3,6 +3,7 @@
 Heygo 滑行数据（分段级）× DJI Osmo 360 视频 → 自动选片 → HUD 成片。
 **全本地、确定性、零大模型 Token**：Python 标准库 + ffmpeg，无第三方运行时依赖。
 
+- 交接文档（接手先读）：[HANDOFF.md](HANDOFF.md)
 - 设计文档：[DESIGN.md](DESIGN.md)
 - M0 报告（环境检查 / 技术选型 / 阻塞项）：[docs/M0_REPORT.md](docs/M0_REPORT.md)
 - Windows 运行指南：[docs/WINDOWS_GUIDE.md](docs/WINDOWS_GUIDE.md)
