@@ -41,7 +41,7 @@
 | FR-01 | Heygo 数据归档 | P0 | 支持授权客户端及 JSON 离线导入，分页、去重、补抓 |
 | FR-02 | 视频索引与校准 | P0 | ExifTool/ffprobe、时间区间匹配、手动 offset |
 | FR-03 | 分段精选 | P0 | 可解释规则评分、候选列表、片段预览及人工修剪 |
-| FR-04 | 全景处理 | P0 | DJI Studio 导出作为基线；接收已取景 MP4；全景 MP4 可经 v360 取景 |
+| FR-04 | 全景处理 | P0 | 开源 OSV 直转（dji-osv-converter / osvcut 等）为主路线；DJI Studio 改为可选兜底；接收已取景 MP4；全景 MP4 可经 v360 取景 |
 | FR-05 | 短视频与数据 HUD | P0 | 竖屏、分段统计、字幕、片尾数据卡、可选慢放 |
 | FR-06 | 雪日复盘 | P0 | 本地模板报告及 9:16 PNG 海报；照片可替换，其他区域保持不变 |
 | FR-07 | AI 文案和视觉复筛 | P1 | DeepSeek 文本；视觉模型仅分析候选关键帧 |
@@ -266,7 +266,7 @@ Get-PSDrive -PSProvider FileSystem
 nvidia-smi  # 仅 NVIDIA 环境；失败则检查显卡/驱动
 ```
 
-基础依赖：Git、Python（选依赖兼容版本，建议先验证 3.11/3.12）、FFmpeg/ffprobe、ExifTool、DJI Studio。Node.js LTS 和 Remotion 在 HUD 模板阶段安装。OpenCV、PyTorch、姿态模型、Java/SikuliX 按实际路线选装。用虚拟环境及 lockfile 固定版本，官方渠道获取安装包；先检测现有版本，不盲目覆盖，不自动提权安装。
+基础依赖：Git、Python（选依赖兼容版本，建议先验证 3.11/3.12）、FFmpeg/ffprobe、ExifTool；**DJI Studio 不再是强制依赖**（降级为可选对照/兜底）。Node.js LTS 和 Remotion 在 HUD 模板阶段安装。OpenCV、PyTorch（CUDA 版，OSV 开源直转路线必需）、姿态模型、Java/SikuliX 按实际路线选装。用虚拟环境及 lockfile 固定版本，官方渠道获取安装包；先检测现有版本，不盲目覆盖，不自动提权安装。
 
 ```powershell
 python --version
@@ -279,20 +279,24 @@ python -m venv .venv
 # 可直接调用 .venv\Scripts\python.exe，避免修改全局执行策略
 ```
 
-| 全景路线 | 决策 |
+| 全景路线 | 决策（2026-12-17 按 Windows 实机实测更新，详见 `docs/OSV_OPENSOURCE_EVAL.md`） |
 |---|---|
-| DJI Studio | P0 质量基线；先手动导出一个样片，确认全景/平面格式、裁切、时长和时间映射 |
-| dji-osv2mp4 | Windows 界面自动化候选；依赖 DJI Studio/SikuliX，需验证界面版本、屏幕缩放及 inject.py 行为，不为首版强依赖 |
-| osvcut | P1 实验适配器；研究原型，用户探测称需 Windows/NVIDIA/CUDA/NVENC，导出不写绝对时间；验证拼接、校平、取景、速度及许可证后再采用 |
-| FFmpeg v360 | 对已拼接且投影已知的全景素材程序化取景；不能默认替代厂商拼接和防抖 |
+| **dji-osv-converter**（zindello） | **首选 360° 全景直转**：纯 Python + PyTorch CUDA，OSV → 等距柱状 MP4（拼接 + RockSteady + HorizonLevelling，10-bit HEVC，保留音频），不依赖 DJI 软件。实测：RTX 4060 Ti 8GB 上 4K 输出 30s（1500 帧）138.8s（11.1 fps）；8K 10-bit 3.4 fps。⚠️ 仓库**无 LICENSE 文件**（默认保留所有权利），集成前须取得作者授权；对非 8K 录制（如 3000×3000）需把 3840 校准内参按比例缩放到实际流尺寸（本地 4 行补丁，见评估文档） |
+| **osvcut**（ezshrimps） | **首选 9:16 竖屏直出**：OSV → 指定 yaw/pitch/fov 的竖屏 MP4（flow 接缝 + IMU 水平校正 + NVENC），JSON spec 驱动，适合无人值守；Apache-2.0。实测 1080×1920@50 7s（350 帧）<1 分钟。研究原型，需 Python 3.10+/NVIDIA/CUDA 版 PyTorch/ffmpeg nvenc |
+| OpenOSV（Kemerd） | P1 备选：Apache-2.0；强项是 Premiere Pro / DaVinci Resolve / VEGAS 插件与 `osvtool` CLI 源码；Release 仅有 NLE 插件包，无预编译 CLI；本机缺 MSVC/CMake/CUDA Toolkit 未实测，需装构建工具链后再评估 |
+| DJI Studio | **可选兜底/官方效果对照**（不再是强制依赖）；仅当开源工具质量不达标或需要官方导出基线时使用 |
+| dji-osv2mp4 | 不采用：依赖 DJI Studio + SikuliX 模拟鼠标点击，脆弱且非后台自动化 |
+| FFmpeg v360 | 对已拼接且投影已知的全景素材程序化取景；不替代厂商拼接/防抖 |
 
 参考仓库（供 Windows 端自行核验版本与许可证）：
 
-- https://github.com/exodustw/dji-osv2mp4
+- https://github.com/zindello/dji-osv-converter
 - https://github.com/ezshrimps/osvcut
+- https://github.com/Kemerd/OpenOSV
+- https://github.com/exodustw/dji-osv2mp4
 - https://exiftool.org/ · https://ffmpeg.org/ · https://www.remotion.dev/docs/
 
-GPU 编码先实际执行短片测试，NVENC 可用才启用，失败回退 libx264 或降低分辨率。代理与最终渲染分离；避免重复全量 8K 转码，磁盘不足时停止并提示，不删除原片。DJI Studio GUI 自动化只能在用户授权的交互桌面运行，不假定可无头运行。
+GPU 编码先实际执行短片测试，NVENC 可用才启用，失败回退 libx264 或降低分辨率。代理与最终渲染分离；避免重复全量 8K 转码（OSV 工具支持按帧/按秒局部渲染：`--start/--count` 或 `in/out`），磁盘不足时停止并提示，不删除原片。DJI Studio GUI 自动化只能在用户授权的交互桌面运行，不假定可无头运行。
 
 ---
 
@@ -333,7 +337,7 @@ P1 Web UI：雪日列表、素材匹配时间轴、校准对话框、候选预�
 |---|---|---|
 | M0 环境与数据验证 | 环境报告、历史归档、真实 OSV 元数据与样片 | 明确拍摄时间来源及偏差；原始 JSON 不丢失；无需泄露凭据 |
 | M1 时间同步 | SQLite、素材索引、校准 CLI、候选 EDL | 样例四段边界正确；偏差正负、跨日、缺片、多片覆盖测试通过 |
-| M2 最小成片 | DJI Studio/MP4 输入、FFmpeg、基本 HUD | 30s 竖屏可播 MP4，数值与原始分段一致，峰值标签准确；无模型也可运行 |
+| M2 最小成片 | 开源 OSV 直转 / 已导出 MP4 输入、FFmpeg、基本 HUD | 30s 竖屏可播 MP4，数值与原始分段一致，峰值标签准确；无模型也可运行 |
 | M3 雪日工作流 | 预览确认、海报、模板报告、缓存与失败恢复 | 导入后按流程产出；照片替换不改变其他设计；重复运行复用已有产物 |
 | M4 自动化增强 | Remotion 动画、本地视觉、可选 AI、全景适配器 | 对标人工选镜；明确量化误差、渲染时间、API 用量，失败能降级 |
 | M5 研究 | 单弯估算、实时数据接口探索 | 只有来源或验证精度满足要求才上线；无真实时序不提供伪实时 HUD |
@@ -366,4 +370,4 @@ P1 Web UI：雪日列表、素材匹配时间轴、校准对话框、候选预�
 
 ## 14. 待确认事项
 
-Windows CPU/GPU/显存/内存/可用 SSD、真实 OSV 时间字段及 DJI Studio 导出映射、Heygo 批量历史范围与 Pro 能力、首批视频/滑行的可校准事件、模型 API 选择与预算、音乐及分享语言偏好。本文基于对话中用户提供的 JSON 和探测摘要编写，未独立读取 heygo_capability_probe.md、未运行第三方源码或实际 Windows 环境。所有外部工具兼容性、性能和许可证应在 M0 复核。
+Windows CPU/GPU/显存/内存/可用 SSD、开源 OSV 工具（dji-osv-converter/osvcut/OpenOSV）在真实素材上的质量与性能对比、Heygo 批量历史范围与 Pro 能力、首批视频/滑行的可校准事件、模型 API 选择与预算、音乐及分享语言偏好。本文基于对话中用户提供的 JSON 和探测摘要编写，未独立读取 heygo_capability_probe.md、未运行第三方源码或实际 Windows 环境；开源 OSV 工具的实机测试结果见 `docs/OSV_OPENSOURCE_EVAL.md`（2026-12-17 更新）。所有外部工具兼容性、性能和许可证应在 M0 复核。

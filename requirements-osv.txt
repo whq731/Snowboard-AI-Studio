@@ -1,0 +1,9 @@
+# 开源 OSV 直转工具评估环境（2026-12-17 在 Windows 11 + RTX 4060 Ti 8GB 实测）
+# 安装：python -m venv .venv
+#       .venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+#       .venv\Scripts\python -m pip install -r requirements-osv.txt
+# 详见 docs/OSV_OPENSOURCE_EVAL.md
+torch==2.11.0
+av==19.1.0
+numpy==2.5.5
+opencv-python==5.1.0.95

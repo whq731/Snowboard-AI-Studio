@@ -185,3 +185,4 @@ python -m unittest discover -s tests -p "test_*.py"
 
 1. **DJI Studio 未安装** → OSV 拼接/取景导出（0074–0076 → 平面/竖屏 MP4）还没法做；装好后我可以按这个流程接：`ingest --media <导出目录> → sync → select → render --bookends → recap`。
 2. **2026-12-17 的 Heygo 数据未归档**（本会话没有 Heygo MCP 连接器，`data/raw/heygo` 最新只到 12-15）→ 今天的素材还不能按分段自动选片；从 Heygo 客户端导出 12-17 的 `get_day` / `get_run` JSON 后可用 `python -m snowboard archive --date 2026-12-17 --from-json <路径>` 导入。
+3. **开源 OSV 直转已实测可用**（见 `docs/OSV_OPENSOURCE_EVAL.md`）：`osvcut` 可直接把 OSV 片段渲染成 9:16 竖屏 MP4；`dji-osv-converter` 可把 OSV 转成 4K/8K 10-bit 全景 MP4（本机 4K 30s 138.8s / 8K 3.4 fps；非 8K 录制需本地校准缩放补丁；仓库无 LICENSE 需先授权）。DJI Studio 已从强制依赖降为可选兜底（DESIGN.md §9 已更新）。下一步：新增 `snowboard/panorama.py` 适配 osvcut。

@@ -6,6 +6,7 @@ Heygo 滑行数据（分段级）× DJI Osmo 360 视频 → 自动选片 → HUD
 - 交接文档（接手先读）：[HANDOFF.md](HANDOFF.md)
 - 设计文档（当前基线 v1.0）：[DESIGN.md](DESIGN.md)
 - **v1.0 进展报告（M0→M1→M2 实测 / 阻塞项 / 下一步）**：[docs/V1_PROGRESS.md](docs/V1_PROGRESS.md)
+- **开源 OSV 直转工具实测（dji-osv-converter / osvcut / OpenOSV）**：[docs/OSV_OPENSOURCE_EVAL.md](docs/OSV_OPENSOURCE_EVAL.md)
 - M0 报告（旧版实现的环境记录）：[docs/M0_REPORT.md](docs/M0_REPORT.md)
 - Windows 运行指南：[docs/WINDOWS_GUIDE.md](docs/WINDOWS_GUIDE.md)
 - 旧版测试与端到端 demo 结果：[docs/TEST_REPORT.md](docs/TEST_REPORT.md)
