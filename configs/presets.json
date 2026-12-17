@@ -47,6 +47,18 @@
         "height": 1920,
         "fps": 30
       }
+    },
+    "tiktok_30s_top2": {
+      "target_duration_s": 30.0,
+      "max_clip_s": 15.0,
+      "min_clip_s": 4.0,
+      "max_clips": 2,
+      "canvas": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30
+      },
+      "note": "只取评分最高的前 2 段（各最多 15s）：用于只剪 IQ 最高的分段（如 2026-12-17 的 r9s2 IQ115 + r3s2 IQ104）"
     }
   },
   "scoring_weights": {

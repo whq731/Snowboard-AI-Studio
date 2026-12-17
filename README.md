@@ -49,7 +49,7 @@ python -m snowboard render --project 2026-12-15-r07-tiktok_30s --offline
 python -m snowboard adjust --project 2026-12-15-r07-tiktok_30s --clip 2026-12-15-r07-s03 --source-in 140 --source-out 146
 python -m snowboard confirm --project 2026-12-15-r07-tiktok_30s
 #   改了源区间且该段是自动跟踪取景时，adjust 会按新区间重算骑手关键帧（失败保留旧 keys 并裁剪越界帧）
-#   其它 preset：tiktok_15s / tiktok_30s / tiktok_60s / review_90s（技术复盘 90s，chronological）
+#   其它 preset：tiktok_15s / tiktok_30s / tiktok_30s_top2（只取评分前 2 段各 15s）/ tiktok_60s / review_90s（技术复盘 90s，chronological）
 #   select --slowmo 0.6 可整片慢放（0.5–2.0 倍速）
 
 # 7) 雪日复盘：离线模板报告（Markdown+JSON）+ 1080×1920 海报 PNG（需要 Pillow）

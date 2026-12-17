@@ -197,10 +197,15 @@ class EdlBuildTests(unittest.TestCase):
         self.assertEqual(h1, input_hash(edl2))
 
     def test_presets_are_vertical_1080x1920(self):
-        for name, target in (("tiktok_15s", 15.0), ("tiktok_30s", 30.0), ("tiktok_60s", 60.0)):
+        for name, target in (("tiktok_15s", 15.0), ("tiktok_30s", 30.0), ("tiktok_60s", 60.0),
+                             ("tiktok_30s_top2", 30.0)):
             p = get_preset(self.cfg, name)
             self.assertEqual(p["canvas"], {"width": 1080, "height": 1920, "fps": 30})
             self.assertEqual(p["target_duration_s"], target)
+
+    def test_top2_preset_takes_two_longest_top_segments(self):
+        p = get_preset(self.cfg, "tiktok_30s_top2")
+        self.assertEqual((p["max_clips"], p["max_clip_s"]), (2, 15.0))
 
 
 if __name__ == "__main__":

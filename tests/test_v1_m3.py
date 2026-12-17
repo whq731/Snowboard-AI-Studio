@@ -296,6 +296,8 @@ class DayModeAndPanoramaTests(_Base):
             self.assertIn(needle, end)
         op = hud.build_card_ass("opening", edl, duration_s=1.2)
         self.assertIn("2026-12-17 · 雪日精选", op)
+        self.assertIn("最佳 IQ 115", op)      # 雪日集锦用入选片段最佳 IQ
+        self.assertNotIn("IQ 91", op)         # 不显示 edl.run 的单趟 IQ（第1趟 IQ91 易误导）
 
     def test_panorama_build_spec(self):
         from snowboard import panorama

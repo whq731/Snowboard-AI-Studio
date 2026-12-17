@@ -299,7 +299,13 @@ def build_card_ass(
         for c in clips:
             total += (float(c["source_out_s"]) - float(c["source_in_s"])) / float(c.get("playback_rate") or 1.0)
         bits = [f"{len(clips)} 段精选", f"{total:.1f}s"]
-        if run.get("iq") is not None:
+        if edl.get("day_mode"):
+            # 雪日集锦：不显示 edl.run（只代表某一趟），用入选片段里的最佳 IQ
+            iq_vals = [(c.get("hud") or {}).get("iq") for c in clips]
+            iq_vals = [v for v in iq_vals if isinstance(v, (int, float))]
+            if iq_vals:
+                bits.append(f"最佳 IQ {max(iq_vals):g}")
+        elif run.get("iq") is not None:
             bits.append(f"IQ {run['iq']}")
         out.append(_dialogue("HUDPeak", start, end, " · ".join(bits),
                              tags=f"\\an5\\pos({cx},{int(h * 0.58)})\\fs40\\fad(400,150)"))
