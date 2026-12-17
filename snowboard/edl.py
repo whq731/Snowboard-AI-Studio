@@ -226,7 +226,8 @@ def build_edl(
     run_index: Optional[int] = None,
     calibration: Optional[Calibration] = None,
     assets: Optional[list[AssetWindow]] = None,
-    sort: str = "score",
+    sort: Optional[str] = None,
+    playback_rate: float = 1.0,
     now: Optional[datetime] = None,
 ) -> dict:
     """生成一条竖屏成片的 EDL v1（并返回 dict，不写文件）。"""
@@ -234,6 +235,11 @@ def build_edl(
     from .sync import asset_windows_from_db, load_latest_calibration
 
     preset = get_preset(cfg, preset_name)
+    if sort is None:
+        sort = str(preset.get("sort") or "score")
+    rate = float(playback_rate)
+    if not (0.5 <= rate <= 2.0):
+        raise EdlError(f"playback_rate 必须在 0.5–2.0 之间（当前 {playback_rate}）")
     run = find_run(conn, date, run_id=run_id, run_index=run_index)
     run_id = str(run["run_id"])
     segments = load_segments(conn, run_id)
@@ -319,11 +325,11 @@ def build_edl(
         seg: SegmentView = cand["seg"]
         piece = cand["piece"]
         avail = min(cand["covered_s"], piece.video_out_s - piece.video_in_s)
-        take = round(min(max_clip, remaining, avail), 3)
-        if take < min_clip:
+        take_out = round(min(max_clip, remaining, avail / rate), 3)
+        if take_out < min_clip:
             continue
         src_in = round(piece.video_in_s, 3)
-        src_out = round(src_in + take, 3)
+        src_out = round(src_in + take_out * rate, 3)
         m = seg.metrics
         dims = m.get("iq_dimensions") or {}
         hud = {
@@ -349,7 +355,7 @@ def build_edl(
             "source_in_s": src_in,
             "source_out_s": src_out,
             "timeline_in_s": round(timeline_in, 3),
-            "playback_rate": 1.0,
+            "playback_rate": rate,
             "view": {"yaw": 0, "pitch": 0, "fov": 90},
             "stats_scope": "source_segment",
             "hud": hud,
@@ -361,8 +367,8 @@ def build_edl(
             "evidence": cand["evidence"],
             "mapping_status": cand["mapping"].status,
         })
-        timeline_in += take
-        remaining -= take
+        timeline_in += take_out
+        remaining -= take_out
 
     if not clips:
         raise EdlError("按当前预设没有可用的片段（片段都短于 min_clip_s 或目标时长已满足）")
@@ -389,6 +395,7 @@ def build_edl(
         "calibration": calib.to_dict(),
         "selection": {
             "sort": sort,
+            "playback_rate": rate,
             "weights": weights,
             "normalization_scope": basis,
             "pool_size": len(pool) if basis == "day_percentile" else len(segments),
@@ -447,6 +454,8 @@ def validate_edl(edl: dict) -> list[str]:
             errs.append(f"{pre}: source_out_s 必须大于 source_in_s")
         if rate <= 0:
             errs.append(f"{pre}.playback_rate 必须为正数")
+        elif not (0.5 <= rate <= 2.0):
+            errs.append(f"{pre}.playback_rate 必须在 0.5–2.0 之间（当前 {rate}）")
         if prev_end is not None and abs(ti - prev_end) > 0.01:
             errs.append(f"{pre}.timeline_in_s({ti}) 与上一片段结束({prev_end})不连续")
         prev_end = round(ti + (so - si) / rate, 3)
@@ -455,6 +464,18 @@ def validate_edl(edl: dict) -> list[str]:
         if not isinstance(c.get("hud"), dict):
             errs.append(f"{pre}.hud 必须为对象")
     return errs
+
+
+def recompute_timeline(edl: dict) -> dict:
+    """按 clips 当前顺序/源区间/速率重算 timeline_in_s 与 achieved_duration_s。"""
+    t = 0.0
+    for c in edl.get("clips") or []:
+        c["timeline_in_s"] = round(t, 3)
+        rate = float(c.get("playback_rate") or 1.0)
+        t += (float(c["source_out_s"]) - float(c["source_in_s"])) / rate
+    sel = edl.setdefault("selection", {})
+    sel["achieved_duration_s"] = round(t, 3)
+    return edl
 
 
 def save_edl(edl: dict, project_dir: str | Path) -> Path:

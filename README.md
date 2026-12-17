@@ -34,13 +34,24 @@ python -m snowboard select --date 2026-12-15 --preset tiktok_30s --run-index 7
 # 5) 预览 / dry-run ffmpeg 命令 / 渲染成片（输出 output/<date>/<project>.mp4）
 python -m snowboard preview --project 2026-12-15-r07-tiktok_30s --commands
 python -m snowboard render --project 2026-12-15-r07-tiktok_30s --offline
+#   可选：--bookends 片头卡+片尾雪日数据卡；重复运行自动复用缓存（--force 强制重渲染）
 
-# 无真实素材时：用明确标记的合成竖屏测试视频跑通 M2 基线（out/demo_v1/）
+# 6) 人工修剪 / 确认：改入出点、倍速、顺序；review_status 记录 adjusted/confirmed
+python -m snowboard adjust --project 2026-12-15-r07-tiktok_30s --clip 2026-12-15-r07-s03 --source-in 140 --source-out 146
+python -m snowboard confirm --project 2026-12-15-r07-tiktok_30s
+#   其它 preset：tiktok_15s / tiktok_30s / tiktok_60s / review_90s（技术复盘 90s，chronological）
+#   select --slowmo 0.6 可整片慢放（0.5–2.0 倍速）
+
+# 7) 雪日复盘：离线模板报告（Markdown+JSON）+ 1080×1920 海报 PNG（需要 Pillow）
+python -m snowboard recap --date 2026-12-15 --offline --photo "D:\photo.jpg"
+
+# 无真实素材时：用明确标记的合成竖屏测试视频跑通 M2/M3 全流程（out/demo_v1/，含成片/海报/报告）
 python -m snowboard demo
+python -m snowboard demo --bookends
 ```
 
-- `recap`（雪日海报 + 模板报告）属 M3，当前返回明确未实现提示（退出码 2）。
-- 配置在 `configs/presets.json`（时区、竖屏预设、评分权重、渲染/HUD 默认）。测试：`python -m unittest discover -s tests -p "test_*.py"`（150 条）。
+- 配置在 `configs/presets.json`（时区、竖屏预设、评分权重、渲染/HUD 默认）。测试：`python -m unittest discover -s tests -p "test_*.py"`（162 条）。
+- `recap` 海报只允许替换照片区，其余版式/文字/数据不变；训练重点为本地模板建议，非模型判断。
 - 当前阻塞：缺一份 2026-12-15 真实 Osmo 360 素材做真实时间轴/校准实测，详见 [docs/V1_PROGRESS.md](docs/V1_PROGRESS.md)。
 
 ---

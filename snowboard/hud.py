@@ -90,6 +90,8 @@ def build_hud_ass(
     canvas: Optional[dict] = None,
     watermark: Optional[str] = None,
     safe_margin_top: int = 190,
+    safe_margin_x: int = 84,
+    safe_margin_bottom: int = 430,
 ) -> str:
     """生成一条 clip 的竖向 ASS 内容。"""
     if duration_s is None:
@@ -111,7 +113,7 @@ def build_hud_ass(
             w=w, h=h, font=font, label=_C_LABEL, white=_C_WHITE, soft=_C_SOFT, box=BOX
         )
     ]
-    x = 84
+    x = safe_margin_x
     y = safe_margin_top
 
     # 顶部 kicker
@@ -181,12 +183,14 @@ def build_hud_ass(
         sub_style = "HUDDiag"
     elif hud.get("highlight_headline"):
         sub_text = hud["highlight_headline"]
+    note_y = h - safe_margin_bottom + 10
+    sub_y = note_y - 75
     if sub_text:
         out.append(_dialogue(sub_style, start, end, sub_text,
-                             tags=f"\\an2\\pos({w // 2},{h - 495})\\fad(350,200)"))
+                             tags=f"\\an2\\pos({w // 2},{sub_y})\\fad(350,200)"))
 
     out.append(_dialogue("HUDNote", start, end, "数据来自 Heygo 原分段统计（非剪辑片段实测）",
-                         tags=f"\\an2\\pos({w // 2},{h - 420})\\fad(350,150)"))
+                         tags=f"\\an2\\pos({w // 2},{note_y})\\fad(350,150)"))
 
     if watermark:
         out.append(_dialogue("HUDMark", start, end, watermark,
@@ -194,6 +198,88 @@ def build_hud_ass(
 
     out.append("")
     return "\n".join(out)
+
+
+def build_card_ass(
+    kind: str,
+    edl: dict,
+    *,
+    duration_s: float,
+    font: str = DEFAULT_FONT,
+    canvas: Optional[dict] = None,
+    watermark: Optional[str] = None,
+) -> str:
+    """片头/片尾数据卡（kind = opening | ending）的 ASS。"""
+    if kind not in ("opening", "ending"):
+        raise ValueError(f"未知卡片类型：{kind!r}")
+    if duration_s <= 0:
+        raise ValueError("卡片时长必须为正")
+    w = int((canvas or {}).get("width") or 1080)
+    h = int((canvas or {}).get("height") or 1920)
+    cx = w // 2
+    start, end = ass_time(0.0), ass_time(duration_s)
+    date = str(edl.get("date") or "")
+    run = edl.get("run") or {}
+    clips = edl.get("clips") or []
+    out = [_STYLE_TEMPLATE.format(w=w, h=h, font=font, label=_C_LABEL, white=_C_WHITE, soft=_C_SOFT, box=BOX)]
+    fade = "\\fad(300,200)"
+
+    if kind == "opening":
+        out.append(_dialogue("HUDKicker", start, end, "SNOWBOARD AI STUDIO",
+                             tags=f"\\an5\\pos({cx},{int(h * 0.30)})\\fad(300,150)"))
+        out.append(_dialogue("HUDBadge", start, end, "雪日高光",
+                             tags=f"\\an5\\pos({cx},{int(h * 0.38)})\\fad(300,150)"))
+        line2 = f"{date} · 第{run.get('run_index')}趟"
+        out.append(_dialogue("HUDMetric", start, end, line2,
+                             tags=f"\\an5\\pos({cx},{int(h * 0.52)})\\fad(350,150)"))
+        total = 0.0
+        for c in clips:
+            total += (float(c["source_out_s"]) - float(c["source_in_s"])) / float(c.get("playback_rate") or 1.0)
+        bits = [f"{len(clips)} 段精选", f"{total:.1f}s"]
+        if run.get("iq") is not None:
+            bits.append(f"IQ {run['iq']}")
+        out.append(_dialogue("HUDPeak", start, end, " · ".join(bits),
+                             tags=f"\\an5\\pos({cx},{int(h * 0.58)})\\fad(400,150)"))
+    else:
+        out.append(_dialogue("HUDKicker", start, end, "雪日数据卡",
+                             tags=f"\\an5\\pos({cx},{int(h * 0.22)})\\fad(300,150)"))
+        out.append(_dialogue("HUDBadge", start, end, date,
+                             tags=f"\\an5\\pos({cx},{int(h * 0.28)})\\fad(300,150)"))
+        total = 0.0
+        for c in clips:
+            total += (float(c["source_out_s"]) - float(c["source_in_s"])) / float(c.get("playback_rate") or 1.0)
+        hud0 = (clips[0].get("hud") or {}) if clips else {}
+        rows = [
+            f"今日精华  {len(clips)} 段 · {total:.1f}s",
+            f"整趟峰值  立刃 {hud0.get('run_max_edge_angle_deg')}° · 速度 {hud0.get('run_max_speed_kmh')} km/h",
+            f"整趟 IQ  {run.get('iq')} · 第{run.get('run_index')}趟",
+            "精选段落  " + " · ".join(
+                f"第{int(c['segment_index']) + 1}段" for c in clips if c.get("segment_index") is not None
+            ),
+        ]
+        yy = int(h * 0.46)
+        for i, text in enumerate(rows):
+            if "None" in text or text.endswith("  "):
+                continue
+            out.append(_dialogue("HUDMetric", start, end, text,
+                                 tags=f"\\an5\\pos({cx},{yy})\\fad({320 + i * 40},150)"))
+            yy += 108
+        out.append(_dialogue("HUDNote", start, end, "数据来自 Heygo 原始分段统计（非剪辑片段实测）",
+                             tags=f"\\an2\\pos({cx},{h - 300})\\fad(400,150)"))
+
+    if watermark:
+        out.append(_dialogue("HUDMark", start, end, watermark, tags=f"\\an9\\pos({w - 60},90)"))
+    out.append("")
+    return "\n".join(out)
+
+
+def write_card_ass(kind: str, edl: dict, path, **kwargs) -> str:
+    from pathlib import Path
+
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(build_card_ass(kind, edl, **kwargs), encoding="utf-8")
+    return str(p)
 
 
 def write_hud_ass(clip: dict, path, **kwargs) -> str:

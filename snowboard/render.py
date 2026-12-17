@@ -1,11 +1,12 @@
-"""EDL → 1080×1920 竖屏成片（ffmpeg，M2 基线）。
+"""EDL → 1080×1920 竖屏成片（ffmpeg）。
 
-流程：每条 clip → 裁剪 + 缩放裁切到竖屏画布 + ASS HUD 烧录（重编码）
-      → concat（流复制，失败自动改为统一重编码）→ ffprobe 校验画幅/编码/时长。
+流程：可选片头卡 → 每条 clip（裁剪 + 缩放裁切 + 变速 + ASS HUD 烧录，重编码）
+      → 可选片尾数据卡 → concat（流复制，失败自动统一重编码）→ ffprobe 校验画幅/编码/时长。
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -51,7 +52,7 @@ def build_cut_command(
     ffmpeg: str,
     src: str,
     in_s: float,
-    duration_s: float,
+    source_duration_s: float,
     out: str,
     *,
     vf: str,
@@ -59,16 +60,20 @@ def build_cut_command(
     crf: int = 20,
     preset: str = "veryfast",
     audio_bitrate: str = "160k",
+    audio_filter: Optional[str] = None,
 ) -> list[str]:
-    if duration_s <= 0:
-        raise RenderError(f"无效片段时长：{duration_s}")
+    """裁剪一段源素材（-ss/-t 在 -i 前，按源时间）；变速交给 vf 的 setpts 与 audio_filter。"""
+    if source_duration_s <= 0:
+        raise RenderError(f"无效片段时长：{source_duration_s}")
     cmd = [
         ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-        "-ss", f"{in_s:.3f}", "-t", f"{duration_s:.3f}",
+        "-ss", f"{in_s:.3f}", "-t", f"{source_duration_s:.3f}",
         "-i", str(src),
         "-map", "0:v:0", "-map", "0:a?",
         "-vf", vf,
     ]
+    if audio_filter:
+        cmd += ["-af", audio_filter]
     if video_codec == "h264_nvenc":
         cmd += ["-c:v", video_codec, "-preset", "p4", "-cq", str(crf), "-pix_fmt", "yuv420p"]
     else:
@@ -77,6 +82,35 @@ def build_cut_command(
         "-c:a", "aac", "-b:a", audio_bitrate, "-ar", "48000", "-ac", "2",
         "-movflags", "+faststart", str(out),
     ]
+    return cmd
+
+
+def build_card_command(
+    ffmpeg: str,
+    out: str,
+    *,
+    width: int,
+    height: int,
+    fps: int,
+    duration_s: float,
+    ass_name: str,
+    video_codec: str = "libx264",
+    crf: int = 20,
+    preset: str = "veryfast",
+) -> list[str]:
+    """生成片头/片尾卡：纯色底 + ASS 文字 + 静音 AAC 音轨（参数与内容片段一致，便于流复制拼接）。"""
+    cmd = [
+        ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "lavfi", "-i", f"color=c=0x081428:s={width}x{height}:r={fps}:d={duration_s:.3f}",
+        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+        "-t", f"{duration_s:.3f}",
+        "-vf", f"subtitles={ass_name}",
+    ]
+    if video_codec == "h264_nvenc":
+        cmd += ["-c:v", video_codec, "-preset", "p4", "-cq", str(crf), "-pix_fmt", "yuv420p"]
+    else:
+        cmd += ["-c:v", video_codec, "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p"]
+    cmd += ["-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(out)]
     return cmd
 
 
@@ -191,6 +225,16 @@ def resolve_clip_source(clip: dict, *, conn=None, source_root: Optional[str | Pa
     )
 
 
+def render_cache_key(edl: dict, options: Optional[dict] = None) -> str:
+    """渲染缓存键：EDL（忽略 generated_at）+ 渲染参数。"""
+    payload = {
+        "edl": {k: v for k, v in edl.items() if k != "generated_at"},
+        "options": options or {},
+    }
+    blob = json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
 def render_edl(
     edl: dict,
     out_path: str | Path,
@@ -210,6 +254,12 @@ def render_edl(
     workdir: Optional[str | Path] = None,
     keep_temp: bool = False,
     watermark: Optional[str] = None,
+    bookends: bool = False,
+    opening_s: float = 1.2,
+    ending_s: float = 2.0,
+    hud_safe_top: int = 190,
+    hud_safe_x: int = 84,
+    hud_safe_bottom: int = 430,
     duration_tolerance_s: float = 0.8,
 ) -> RenderResult:
     errs = validate_edl(edl)
@@ -228,9 +278,15 @@ def render_edl(
     font_name = font or hud.DEFAULT_FONT
 
     warnings: list[str] = list(edl.get("warnings") or [])
+    if bookends and not hud_enabled:
+        warnings.append("HUD 已关闭，片头/片尾数据卡同时省略")
+        bookends = False
+
     expected = 0.0
     for c in clips:
         expected += (float(c["source_out_s"]) - float(c["source_in_s"])) / float(c.get("playback_rate") or 1.0)
+    if bookends:
+        expected += float(opening_s) + float(ending_s)
     expected = round(expected, 3)
 
     temp_dir: Optional[Path] = None
@@ -246,16 +302,33 @@ def render_edl(
     commands: list[list[str]] = []
     outputs: list[Path] = []
     try:
+        if bookends:
+            open_out = (temp_dir / "card_open.mp4") if temp_dir else Path("card_open.mp4")
+            if temp_dir is not None:
+                hud.write_card_ass("opening", edl, temp_dir / "card_open.ass", duration_s=opening_s,
+                                   font=font_name, canvas=canvas, watermark=watermark)
+            cmd = build_card_command(str(exe), str(open_out), width=w, height=h, fps=fps,
+                                     duration_s=opening_s, ass_name="card_open.ass",
+                                     video_codec=video_codec, crf=crf, preset=preset)
+            commands.append(cmd)
+            if not dry_run:
+                _run(cmd, cwd=temp_dir)  # type: ignore[arg-type]
+            outputs.append(open_out)
+
         for i, clip in enumerate(clips):
             rate = float(clip.get("playback_rate") or 1.0)
-            dur = (float(clip["source_out_s"]) - float(clip["source_in_s"])) / rate
+            src_dur = float(clip["source_out_s"]) - float(clip["source_in_s"])
+            dur = src_dur / rate
             if dry_run:
                 src_display = clip.get("asset_file") or clip.get("asset_id") or "source.mp4"
             else:
                 src = resolve_clip_source(clip, conn=conn, source_root=source_root, project_dir=project_dir)
                 src_display = str(src)
             vf = (f"scale={w}:{h}:force_original_aspect_ratio=increase,"
-                  f"crop={w}:{h},fps={fps}")
+                  f"crop={w}:{h}")
+            if abs(rate - 1.0) > 1e-9:
+                vf += f",setpts=PTS/{rate:g}"
+            vf += f",fps={fps}"
             ass_name: Optional[str] = None
             if hud_enabled:
                 ass_name = f"hud_{i:02d}.ass"
@@ -263,17 +336,38 @@ def render_edl(
                     hud.write_hud_ass(
                         clip, temp_dir / ass_name, date=edl.get("date", ""), duration_s=dur,
                         font=font_name, canvas=canvas, watermark=watermark,
+                        safe_margin_top=hud_safe_top, safe_margin_x=hud_safe_x,
+                        safe_margin_bottom=hud_safe_bottom,
                     )
                 vf += f",subtitles={ass_name}"
+            audio_filter: Optional[str] = None
+            if abs(rate - 1.0) > 1e-9:
+                has_audio = True if dry_run else bool(probe_output(src_display, ffprobe=ffprobe).get("has_audio"))
+                if has_audio:
+                    audio_filter = f"atempo={rate:g}"
             clip_out = (temp_dir / f"clip_{i:02d}.mp4") if temp_dir else Path(f"clip_{i:02d}.mp4")
             cmd = build_cut_command(
-                str(exe), src_display, float(clip["source_in_s"]), dur, str(clip_out),
-                vf=vf, video_codec=video_codec, crf=crf, preset=preset, audio_bitrate=audio_bitrate,
+                str(exe), src_display, float(clip["source_in_s"]), src_dur, str(clip_out),
+                vf=vf, video_codec=video_codec, crf=crf, preset=preset,
+                audio_bitrate=audio_bitrate, audio_filter=audio_filter,
             )
             commands.append(cmd)
             if not dry_run:
                 _run(cmd, cwd=temp_dir)  # type: ignore[arg-type]
             outputs.append(clip_out)
+
+        if bookends:
+            end_out = (temp_dir / "card_end.mp4") if temp_dir else Path("card_end.mp4")
+            if temp_dir is not None:
+                hud.write_card_ass("ending", edl, temp_dir / "card_end.ass", duration_s=ending_s,
+                                   font=font_name, canvas=canvas, watermark=watermark)
+            cmd = build_card_command(str(exe), str(end_out), width=w, height=h, fps=fps,
+                                     duration_s=ending_s, ass_name="card_end.ass",
+                                     video_codec=video_codec, crf=crf, preset=preset)
+            commands.append(cmd)
+            if not dry_run:
+                _run(cmd, cwd=temp_dir)  # type: ignore[arg-type]
+            outputs.append(end_out)
 
         list_file = (temp_dir / "concat.txt") if temp_dir else Path("concat.txt")
         if not dry_run and temp_dir is not None:

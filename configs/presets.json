@@ -23,6 +23,14 @@
       "min_clip_s": 3.0,
       "max_clips": 6,
       "canvas": {"width": 1080, "height": 1920, "fps": 30}
+    },
+    "review_90s": {
+      "target_duration_s": 90.0,
+      "max_clip_s": 25.0,
+      "min_clip_s": 4.0,
+      "max_clips": 6,
+      "sort": "chronological",
+      "canvas": {"width": 1080, "height": 1920, "fps": 30}
     }
   },
   "scoring_weights": {

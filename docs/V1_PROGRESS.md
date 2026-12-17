@@ -114,15 +114,34 @@
 
 ```powershell
 python -m unittest discover -s tests -p "test_*.py"
-# Ran 150 tests in 11.3s — OK
+# Ran 162 tests in 14.8s — OK
 ```
 
-- 新增 54 条：`test_v1_sync.py`(17) / `test_v1_edl.py`(13) / `test_v1_assets.py`(9) / `test_v1_ingest.py`(7) / `test_v1_render.py`(8，含 3 条真实 ffmpeg 竖屏渲染 e2e)
+- v1 M1/M2 新增 54 条：`test_v1_sync.py`(17) / `test_v1_edl.py`(13) / `test_v1_assets.py`(9) / `test_v1_ingest.py`(7) / `test_v1_render.py`(8，含 3 条真实 ffmpeg 竖屏渲染 e2e)
+- M3 新增 12 条：`test_v1_m3.py`（复盘事实/报告/海报尺寸/换照片只改照片区、`review_90s`+慢放、`adjust` 重算时间轴、缓存键、片头片尾卡、慢放渲染 e2e）
 - 旧 `snowboard_studio` 96 条仍全过（含 4 条 ffmpeg e2e）
 
 ---
 
-## 6. 已知限制与下一步
+## 6. M3 交付（2026-12-17 续做，无需真实素材的部分）
+
+| 功能 | 命令 / 位置 | 验证结果 |
+|---|---|---|
+| 片头卡 + 片尾雪日数据卡 | `render --bookends [--opening-s 1.2 --ending-s 2.0]`，`hud.build_card_ass` | `demo --bookends` → `...tiktok_30s-cards.mp4`：期望 33.2s / 实测 33.221s、1080×1920@30、h264/aac、verified；抽帧 `out/demo_v1/card_open.png` / `card_end.png` 正常 |
+| 慢放 / 变速 | `select --slowmo 0.5`（0.5–2.0），渲染 `setpts=PTS/r` + `atempo=r` | `review_90s` + 0.5 倍速 → 90.0s 期望 / 90.021s 实测，verified（`out/demo_v1/cli_review.mp4`） |
+| 技术复盘 preset | `configs/presets.json` 新增 `review_90s`（target 90s、chronological、单段≤25s） | run 7 四段按时间顺序 25+25+25+15s 全选；e2e 通过 |
+| 人工修剪 / 顺序 / 确认 | `adjust --project P --clip C --source-in/--source-out/--playback-rate/--move-to`、`confirm --project P [--clip C]` | 改 s03 139→144s 后总时长 85s 且时间轴重算通过校验 `validate_edl`；`review_status` 记录 `adjusted` / `confirmed`；非法区间被拒 |
+| 渲染缓存 / 失败恢复 | `projects/<id>/render_state.json`（键=EDL+渲染参数哈希），重复 `render` 复用产物；失败写 `project.state=failed/error`，原输入不动 | 第二次 `render` 输出「复用已有产物（缓存命中）」；`--force` 可强制重渲染 |
+| HUD 安全边距参数化 | `configs/presets.json → hud.safe_margin_top/x/bottom`，`hud.build_hud_ass` 参数 | 单测断言 `safe_margin_top=320/safe_margin_x=120` 生效；默认值保持原布局 |
+| 候选持久化 | `select` 写入 `candidate` 表（segment_key/asset_id/in_ms/out_ms/purpose/score/evidence/status） | 随 select 重新生成覆盖该趟 |
+| 雪日复盘：模板报告 + 海报 | `recap --date 2026-12-15 --offline [--photo <图片>]`，`snowboard/recap.py` | 产出 `recap_2026-12-15.md`（7 节：概览/每趟/亮点/诊断/训练重点/10 日趋势/口径限制）+ `.json` + `poster_2026-12-15.png`（1080×1920，236KB）；示例照片版 `out/demo_v1/recap_photo/2026-12-15/poster_2026-12-15.png` |
+| 海报「只换照片」约束 | `recap.render_poster(photo=...)` 只重绘 `PHOTO_RECT` 内区域 | 单测：换照片前后照片区外逐像素完全相同，照片区内不同；海报 17 趟 / 15.42km / 最佳 IQ 117 / 最高速 44.6 / 最大立刃 53.9° / 633 弯 |
+
+> 海报/报告里的训练重点来自模板（`ISSUE_FOCUS` + `DEFAULT_FOCUS`），报告明确区分「原始事实」与「模板建议」；score_version=unknown、分段落差不累加、tempo=0 等口径限制写在海报页脚与报告第 7 节。
+
+---
+
+## 7. 已知限制与下一步
 
 1. **P0（需要你）**：提供一份 2026-12-15 真实 Osmo 360 素材（OSV 或已导出 MP4，放 `media/original/` 或告知路径）。真实素材流程：
    ```powershell
@@ -130,10 +149,11 @@ python -m unittest discover -s tests -p "test_*.py"
    python -m snowboard sync --date 2026-12-15 --anchor "<视频秒>@<Heygo ISO 时间>" --save
    python -m snowboard select --date 2026-12-15 --preset tiktok_30s --run-index 7
    python -m snowboard preview --project 2026-12-15-r07-tiktok_30s --commands
-   python -m snowboard render --project 2026-12-15-r07-tiktok_30s --offline
+   python -m snowboard render --project 2026-12-15-r07-tiktok_30s --offline --bookends
+   python -m snowboard recap --date 2026-12-15 --offline
    ```
-2. M2 基线尚未做：1–2s 开场、片尾雪日总结卡、可选慢放、技术复盘/成长版 preset、HUD 安全边距参数化（已留 `configs/presets.json` 的 `hud` 配置，渲染尚未接入）。
-3. 非竖屏素材当前按 `scale=increase + 居中裁切` 铺满 9:16；全景取景（yaw/pitch/fov）仅作为 EDL 字段保留，未接 v360 渲染。
-4. `asset_mapping`（OSV→MP4 派生映射）、`candidate`（持久化候选）表已建，M1 仅在 `sync`/EDL 内联使用，未做独立 CRUD/人工确认流。
-5. `h264_nvenc` 仅确认编码器存在，未做真实加速测试；默认仍 libx264。
+2. 仍未做：BGM/音效、雪日成长版（跨多日混剪）、Remotion 动画（当前 ASS 已覆盖片头/片尾/数据卡与 HUD）、AI 文案/视觉复筛（P1，需要真实素材与 API 预算）、全景 v360 取景（EDL 已留 `view` 字段）、`asset_mapping` 表仅建表未接 OSV→MP4 映射导入。
+3. 非竖屏素材当前按 `scale=increase + 居中裁切` 铺满 9:16；原始 `.OSV` 仍需 DJI Studio 导出或后续接 osvcut/v360。
+4. 海报需要 Pillow（本机 13.0.0）；缺 Pillow 时 `recap` 报明确错误。字体使用系统微软雅黑（`msyhbd.ttc/msyh.ttc`，Windows 自带），非 Windows 自动回退到 Noto CJK。
+5. `h264_nvenc` 仅确认编码器存在，未做真实加速测试；默认仍 libx264。`recap` 的 `trend` 直接展示归档 IQ，不做跨日绝对比较（报告已注明 score_version=unknown）。
 6. 旧 `DESIGN.md`（重建版）已被 v1.0 替换；旧 `HANDOFF.md` / `docs/M0_REPORT.md` / `docs/TEST_REPORT.md` 描述的是旧 `snowboard.py` 实现，保留备查。

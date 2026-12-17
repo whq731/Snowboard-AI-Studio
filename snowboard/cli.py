@@ -19,17 +19,19 @@ from . import __version__
 from . import assets as assets_mod
 from . import db as db_mod
 from . import ingest as ingest_mod
+from . import recap as recap_mod
 from . import sync as sync_mod
 from .config import get_preset, load_config
 from .edl import (
-    build_edl, find_run, input_hash, load_edl, load_segments, save_edl, validate_edl,
+    build_edl, find_run, input_hash, load_edl, load_segments, recompute_timeline,
+    save_edl, validate_edl,
 )
 from .errors import SnowboardError
 from .paths import (
     DEFAULT_CONFIG, DEFAULT_DB, DEFAULT_MEDIA, DEFAULT_OUTPUT, DEFAULT_PROJECTS,
     DEFAULT_RAW_ROOT, LEGACY_ARCHIVE_ROOT,
 )
-from .render import render_edl
+from .render import render_cache_key, render_edl
 from .timeutil import iso_local, iso_utc, parse_aware, parse_tz_offset
 
 
@@ -266,17 +268,32 @@ def cmd_select(args) -> int:
     conn = _open_db(args.db)
     try:
         run = find_run(conn, args.date, run_id=args.run_id, run_index=args.run_index)
+        rate = float(args.slowmo) if args.slowmo else 1.0
         edl = build_edl(conn, date=args.date, preset_name=args.preset, cfg=cfg,
-                        run_id=args.run_id, run_index=int(run["run_index"]), sort=args.sort)
+                        run_id=args.run_id, run_index=int(run["run_index"]), sort=args.sort,
+                        playback_rate=rate)
         pid = args.project or f"{args.date}-r{int(run['run_index']):02d}-{args.preset}"
         pdir = Path(args.projects_dir) / pid
         p = save_edl(edl, pdir)
         digest = input_hash(edl)
         _upsert_project(conn, pid, args.date, args.preset, p, digest, "needs_review")
+        with conn:
+            conn.execute("DELETE FROM candidate WHERE segment_key LIKE ?", (f"{run['run_id']}:%",))
+            for c in edl["clips"]:
+                conn.execute(
+                    """INSERT INTO candidate(segment_key, asset_id, in_ms, out_ms, purpose, score,
+                                             evidence_json, status)
+                       VALUES (?,?,?,?,?,?,?,?)""",
+                    (f"{c['run_id']}:{c['segment_index']}", c["asset_id"],
+                     int(round(c["source_in_s"] * 1000)), int(round(c["source_out_s"] * 1000)),
+                     f"{args.preset}:{edl['selection']['sort']}", c["candidate_score"],
+                     json.dumps(c["evidence"], ensure_ascii=False), c["review_status"]),
+                )
         print(f"[select] 项目 {pid}  → {p}")
         print(f"  预设={args.preset}  画布={edl['canvas']['width']}x{edl['canvas']['height']}@{edl['canvas']['fps']}  "
               f"目标={edl['selection']['target_duration_s']}s  实际={edl['selection']['achieved_duration_s']}s  "
-              f"候选池={edl['selection']['pool_size']}({edl['selection']['normalization_scope']})")
+              f"候选池={edl['selection']['pool_size']}({edl['selection']['normalization_scope']})  "
+              f"排序={edl['selection']['sort']}  playback_rate={edl['selection'].get('playback_rate', 1.0)}")
         for c in edl["clips"]:
             hud = c["hud"]
             print(f"  {c['clip_id']}  @{c['timeline_in_s']:6.2f}s  源[{c['source_in_s']:.2f}→{c['source_out_s']:.2f}]s  "
@@ -324,24 +341,122 @@ def cmd_preview(args) -> int:
     return 0
 
 
+# ----------------------------- adjust / confirm（M3 人工修剪与确认） -----------------------------
+
+
+def cmd_adjust(args) -> int:
+    conn = _open_db(args.db)
+    try:
+        pid, p, edl = _resolve_project(args, conn)
+        clip = next((c for c in edl["clips"] if c.get("clip_id") == args.clip), None)
+        if clip is None:
+            ids = ", ".join(str(c.get("clip_id")) for c in edl["clips"])
+            raise SnowboardError(f"片段 {args.clip!r} 不在项目 {pid} 中（可选：{ids}）")
+        changed: list[str] = []
+        if args.source_in is not None:
+            clip["source_in_s"] = round(float(args.source_in), 3)
+            changed.append("source_in_s")
+        if args.source_out is not None:
+            clip["source_out_s"] = round(float(args.source_out), 3)
+            changed.append("source_out_s")
+        if args.playback_rate is not None:
+            clip["playback_rate"] = float(args.playback_rate)
+            changed.append("playback_rate")
+        if not changed and args.move_to is None:
+            raise SnowboardError("没有要修改的字段（用 --source-in / --source-out / --playback-rate / --move-to）")
+        if clip["source_in_s"] < 0 or clip["source_out_s"] <= clip["source_in_s"]:
+            raise SnowboardError(f"无效区间：{clip['source_in_s']} → {clip['source_out_s']}")
+        clip["review_status"] = "adjusted"
+        if not (0.5 <= float(clip["playback_rate"]) <= 2.0):
+            raise SnowboardError("playback_rate 必须在 0.5–2.0 之间")
+        if args.move_to is not None:
+            idx = int(args.move_to)
+            edl["clips"].remove(clip)
+            if not (0 <= idx <= len(edl["clips"])):
+                raise SnowboardError("--move-to 越界")
+            edl["clips"].insert(idx, clip)
+        recompute_timeline(edl)
+        errs = validate_edl(edl)
+        if errs:
+            raise SnowboardError("调整后的 EDL 校验失败：" + "；".join(errs))
+        save_edl(edl, p.parent)
+        _upsert_project(conn, pid, edl["date"], edl["preset"], p, input_hash(edl), "needs_review")
+        dur = (clip["source_out_s"] - clip["source_in_s"]) / float(clip["playback_rate"])
+        print(f"[adjust] {pid} / {clip['clip_id']} 已更新：源[{clip['source_in_s']}→{clip['source_out_s']}]s  "
+              f"rate={clip['playback_rate']}  时长={dur:.2f}s  review=adjusted")
+        print(f"  片段总时长={edl['selection']['achieved_duration_s']}s（目标 {edl['selection'].get('target_duration_s')}s）")
+    finally:
+        conn.close()
+    return 0
+
+
+def cmd_confirm(args) -> int:
+    conn = _open_db(args.db)
+    try:
+        pid, p, edl = _resolve_project(args, conn)
+        n = 0
+        for c in edl["clips"]:
+            if args.clip and c.get("clip_id") != args.clip:
+                continue
+            c["review_status"] = "confirmed"
+            n += 1
+        if n == 0:
+            raise SnowboardError(f"项目 {pid} 中没有片段 {args.clip!r}")
+        save_edl(edl, p.parent)
+        _upsert_project(conn, pid, edl["date"], edl["preset"], p, input_hash(edl), "needs_review")
+        left = sum(1 for c in edl["clips"] if c.get("review_status") != "confirmed")
+        print(f"[confirm] {pid}: 已确认 {n} 段；仍待确认 {left} 段")
+    finally:
+        conn.close()
+    return 0
+
+
 # ----------------------------- render -----------------------------
 
 
 def cmd_render(args) -> int:
+    cfg = _cfg(args)
+    hud_cfg = cfg.get("hud") or {}
     conn = _open_db(args.db)
     try:
         pid, p, edl = _resolve_project(args, conn)
         out = Path(args.out) if args.out else (
-            Path(args.output_root) / edl["date"] / f"{pid}.mp4"
+            Path(args.output_root) / edl["date"] / f"{pid}{'-cards' if args.bookends else ''}.mp4"
         )
         digest = input_hash(edl)
+        render_opts = {
+            "codec": args.codec, "crf": args.crf, "preset": args.preset_ff,
+            "hud": not args.no_hud, "font": args.font, "watermark": args.watermark,
+            "bookends": bool(args.bookends), "opening_s": args.opening_s, "ending_s": args.ending_s,
+            "hud_safe_top": int(hud_cfg.get("safe_margin_top", 190)),
+            "hud_safe_x": int(hud_cfg.get("safe_margin_x", 84)),
+            "hud_safe_bottom": int(hud_cfg.get("safe_margin_bottom", 430)),
+            "source_root": str(args.source_root or ""), "out": str(out.resolve()),
+        }
+        cache_key = render_cache_key(edl, render_opts)
+        state_file = p.parent / "render_state.json"
+        if not args.dry_run and not args.force and state_file.exists():
+            try:
+                st = json.loads(state_file.read_text(encoding="utf-8"))
+            except (json.JSONDecodeError, OSError):
+                st = {}
+            cached_out = Path(str(st.get("out_path") or ""))
+            if st.get("cache_key") == cache_key and cached_out.exists() and cached_out.stat().st_size > 0:
+                print(f"[render] 复用已有产物（缓存命中，--force 可强制重渲染）：{cached_out}")
+                print(f"  key={cache_key[:16]}…  duration={st.get('duration_s')}s  size={st.get('size_bytes')}")
+                _upsert_project(conn, pid, edl["date"], edl["preset"], p, digest, "done",
+                                progress=1.0, outputs=[str(cached_out)])
+                return 0
         _upsert_project(conn, pid, edl["date"], edl["preset"], p, digest, "rendering", progress=0.1)
         try:
             res = render_edl(
                 edl, out, conn=None if args.no_db_sources else conn, project_dir=p.parent,
                 source_root=args.source_root, ffmpeg=args.ffmpeg, hud_enabled=not args.no_hud,
                 font=args.font, crf=args.crf, preset=args.preset_ff, video_codec=args.codec,
-                dry_run=args.dry_run, watermark=args.watermark,
+                dry_run=args.dry_run, watermark=args.watermark, bookends=args.bookends,
+                opening_s=args.opening_s, ending_s=args.ending_s,
+                hud_safe_top=render_opts["hud_safe_top"], hud_safe_x=render_opts["hud_safe_x"],
+                hud_safe_bottom=render_opts["hud_safe_bottom"],
             )
         except SnowboardError as exc:
             _upsert_project(conn, pid, edl["date"], edl["preset"], p, digest, "failed", error=str(exc))
@@ -354,6 +469,11 @@ def cmd_render(args) -> int:
             return 0
         _upsert_project(conn, pid, edl["date"], edl["preset"], p, digest, "done", progress=1.0,
                         outputs=[res.out_path])
+        state_file.write_text(json.dumps({
+            "cache_key": cache_key, "out_path": res.out_path, "duration_s": res.duration_s,
+            "expected_duration_s": res.expected_duration_s, "size_bytes": res.size_bytes,
+            "width": res.width, "height": res.height, "fps": res.fps, "verified": res.verified,
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"[render] 成片：{res.out_path}")
         print(f"  clips={res.clips}  期望时长={res.expected_duration_s}s  实际={res.duration_s}s  "
               f"{res.width}x{res.height}@{res.fps}  {res.video_codec}/{res.audio_codec}  "
@@ -365,11 +485,25 @@ def cmd_render(args) -> int:
     return 0
 
 
-# ----------------------------- recap（M3 占位） -----------------------------
+# ----------------------------- recap（M3：模板报告 + 海报） -----------------------------
 
 
 def cmd_recap(args) -> int:
-    raise SnowboardError("recap（雪日复盘海报 + 模板报告）属于 M3 范围，当前 M1/M2 版本尚未实现。")
+    conn = _open_db(args.db)
+    try:
+        out_dir = Path(args.out_dir) if args.out_dir else Path(DEFAULT_OUTPUT)
+        recap = recap_mod.write_recap(conn, args.date, out_dir, photo=args.photo)
+        f = recap["facts"]
+        arts = recap["artifacts"]
+        print(f"[recap] {args.date} 离线模板复盘（0 次 LLM 调用）")
+        print(f"  概览：{f['run_count']} 趟 · {f['total_distance_km']} km · 最佳 IQ {f['best_iq']} · "
+              f"最高速 {f['max_speed_kmh']} km/h · 最大立刃 {f['max_edge_angle_deg']}°")
+        print(f"  报告：{arts['report_md']}")
+        print(f"  海报：{arts['poster_png']}（1080×1920，{'已替换照片' if args.photo else '默认照片占位区'}）")
+        print(f"  数据：{arts['json']}")
+    finally:
+        conn.close()
+    return 0
 
 
 # ----------------------------- demo -----------------------------
@@ -425,11 +559,17 @@ def cmd_demo(args) -> int:
         _upsert_project(conn, pid, "2026-12-15", args.preset, p, input_hash(edl), "needs_review")
         print(f"[demo] EDL：{p}")
         _print_edl_preview(edl)
-        out = output_dir / "2026-12-15" / f"{pid}.mp4"
+        hud_cfg = cfg.get("hud") or {}
+        suffix = "-cards" if args.bookends else ""
+        out = output_dir / "2026-12-15" / f"{pid}{suffix}.mp4"
         res = render_edl(
             edl, out, conn=conn, project_dir=p.parent, font=args.font,
             crf=args.crf, preset=args.preset_ff, video_codec=args.codec,
             watermark="合成测试素材 · 非真实滑雪画面",
+            bookends=args.bookends, opening_s=args.opening_s, ending_s=args.ending_s,
+            hud_safe_top=int(hud_cfg.get("safe_margin_top", 190)),
+            hud_safe_x=int(hud_cfg.get("safe_margin_x", 84)),
+            hud_safe_bottom=int(hud_cfg.get("safe_margin_bottom", 430)),
         )
         _upsert_project(conn, pid, "2026-12-15", args.preset, p, input_hash(edl), "done",
                         progress=1.0, outputs=[res.out_path])
@@ -438,6 +578,10 @@ def cmd_demo(args) -> int:
               f"{res.width}x{res.height}@{res.fps}  {res.video_codec}/{res.audio_codec}  verified={res.verified}")
         for w in res.warnings:
             print(f"  ! {w}")
+        if not args.no_recap:
+            recap = recap_mod.write_recap(conn, "2026-12-15", base / "recap")
+            print(f"[demo] 复盘报告：{recap['artifacts']['report_md']}")
+            print(f"[demo] 复盘海报：{recap['artifacts']['poster_png']}")
         print("[demo] 提示：这是用合成测试视频验证的渲染链路，不是真实滑雪成片。")
     finally:
         conn.close()
@@ -484,7 +628,9 @@ def build_parser() -> argparse.ArgumentParser:
     sel.add_argument("--run-index", type=int)
     sel.add_argument("--run-id")
     sel.add_argument("--project", help="项目 id（默认 <date>-r<趟>-<preset>）")
-    sel.add_argument("--sort", choices=["score", "chronological"], default="score")
+    sel.add_argument("--sort", choices=["score", "chronological"], default=None,
+                     help="默认取 preset 的 sort（多为 score；review_90s 为 chronological）")
+    sel.add_argument("--slowmo", type=float, help="慢放倍率（0.5–1.0，例如 0.6 表示 0.6 倍速）")
     sel.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS))
     sel.set_defaults(func=cmd_select)
 
@@ -518,14 +664,36 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--crf", type=int, default=20)
     r.add_argument("--preset-ff", default="veryfast")
     r.add_argument("--watermark")
+    r.add_argument("--bookends", action="store_true", help="加片头卡 + 片尾雪日数据卡")
+    r.add_argument("--opening-s", type=float, default=1.2)
+    r.add_argument("--ending-s", type=float, default=2.0)
+    r.add_argument("--force", action="store_true", help="忽略渲染缓存强制重渲染")
     r.set_defaults(func=cmd_render)
 
-    rc = sub.add_parser("recap", help="雪日复盘海报/报告（M3 占位）")
+    adj = sub.add_parser("adjust", help="人工修剪片段入出点 / 倍速 / 顺序")
+    adj.add_argument("--project", required=True)
+    adj.add_argument("--clip", required=True, help="clip_id，例如 2026-12-15-r07-s02")
+    adj.add_argument("--source-in", type=float)
+    adj.add_argument("--source-out", type=float)
+    adj.add_argument("--playback-rate", type=float)
+    adj.add_argument("--move-to", type=int, help="把该片段移到指定下标（0 起）")
+    adj.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS))
+    adj.set_defaults(func=cmd_adjust)
+
+    cf = sub.add_parser("confirm", help="确认片段（review_status=confirmed）")
+    cf.add_argument("--project", required=True)
+    cf.add_argument("--clip", help="只确认指定 clip_id（缺省全部）")
+    cf.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS))
+    cf.set_defaults(func=cmd_confirm)
+
+    rc = sub.add_parser("recap", help="雪日复盘：离线模板报告 + 1080×1920 海报 PNG")
     rc.add_argument("--date", required=True)
-    rc.add_argument("--offline", action="store_true")
+    rc.add_argument("--offline", action="store_true", help="离线模式（默认即离线）")
+    rc.add_argument("--photo", help="替换海报照片区（其他版式/文字/数据不变）")
+    rc.add_argument("--out-dir", default=str(DEFAULT_OUTPUT))
     rc.set_defaults(func=cmd_recap)
 
-    d = sub.add_parser("demo", help="用明确标记的合成竖屏素材跑通 M2 基线成片")
+    d = sub.add_parser("demo", help="用明确标记的合成竖屏素材跑通 M2/M3 全流程")
     d.add_argument("--out-dir", default=str(DEFAULT_PROJECTS.parent / "out" / "demo_v1"))
     d.add_argument("--preset", default="tiktok_30s")
     d.add_argument("--regenerate", action="store_true", help="重新生成合成测试素材")
@@ -533,6 +701,10 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--codec", default="libx264")
     d.add_argument("--crf", type=int, default=20)
     d.add_argument("--preset-ff", default="veryfast")
+    d.add_argument("--bookends", action="store_true", help="成片加片头卡 + 片尾雪日数据卡")
+    d.add_argument("--opening-s", type=float, default=1.2)
+    d.add_argument("--ending-s", type=float, default=2.0)
+    d.add_argument("--no-recap", action="store_true", help="跳过海报/报告生成")
     d.add_argument("--tz", help="时区偏移（默认取配置）")
     d.set_defaults(func=cmd_demo)
     return p
