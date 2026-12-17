@@ -54,7 +54,23 @@ GPU: 未检测到（无 nvidia-smi / 非 Windows）
 
 > 为什么关心 GPU：M2 主线渲染只用 CPU 的 libx264，**没有 GPU 也能跑通**；GPU 只影响后续是否启用 `h264_nvenc` 或 osvcut 的 CUDA 加速（预留，不阻塞）。
 
-**Windows 实测**：（待用户运行 `python snowboard.py env-check` 后粘贴）
+**Windows 实测**（2026-12-17，Windows 11 10.0.26300，仓库位于 `F:\Snowboard-AI-Studio`）：
+
+```
+系统: Windows-11-10.0.26300-SP0 (AMD64)  is_windows=True
+Python: 3.13.14
+CPU: Intel64 Family 6 Model 158 Stepping 10, GenuineIntel  (6 逻辑核)
+内存: 31.9 GB
+磁盘: F: 总计 431.5 GB / 可用 140.6 GB
+GPU: NVIDIA GeForce RTX 4060 Ti  显存≈8188 MB  [nvidia-smi]
+
+[OK ] FFmpeg 9.1-full_build（winget install Gyan.FFmpeg，含 libx264=True / subtitles(libass)=True）
+[OK ] ffprobe
+[OK ] Git 2.55.0 / Node.js v22.23.4 / Python 3.13.14
+[缺失] ExifTool / DJI Studio（均为可选）
+```
+
+GPU 支持 `h264_nvenc`（RTX 4060 Ti），后续做 4K 性能优化时可直接走 P1 的 NVENC 分支。
 
 ---
 

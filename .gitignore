@@ -25,3 +25,8 @@ Thumbs.db
 *.osv
 raw_media/
 media/
+
+# v1.0 derived artifacts (rebuildable from data/raw)
+data/catalog.sqlite*
+projects/
+logs/

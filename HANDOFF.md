@@ -3,6 +3,8 @@
 > 给下一位接手开发者 / 下一个会话的 AI。
 > 状态日期：2026-12-17 · 仓库 `https://github.com/whq731/Snowboard-AI-Studio` · 分支 `main` · 基线 commit `f0665ff`
 > 配套文档：[DESIGN.md](DESIGN.md)（设计）· [README.md](README.md)（用法）· [docs/M0_REPORT.md](docs/M0_REPORT.md)（环境/选型/阻塞）· [docs/WINDOWS_GUIDE.md](docs/WINDOWS_GUIDE.md) · [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
+>
+> ⚠️ **2026-12-17 更新**：`DESIGN.md` 已替换为 **v1.0 产品设计基线**；新 CLI `python -m snowboard`（根目录 `snowboard/` 包）已实现 M1/M2，实测与阻塞项见 [docs/V1_PROGRESS.md](docs/V1_PROGRESS.md)。**本文档以下内容描述的是旧版 `snowboard.py` / `src/snowboard_studio/` 实现**（仍可运行，旧 96 条测试仍通过），作为参考保留；新功能以 DESIGN.md v1.0 为准。
 
 ---
 

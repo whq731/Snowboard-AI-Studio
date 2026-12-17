@@ -1,0 +1,223 @@
+{
+    "date": "2026-12-15",
+    "run": {
+        "run_id": "073ed983-c281-702f-eb52-784554f49fd8",
+        "status": "settled",
+        "start_time": "2026-12-15T12:18:50+08:00",
+        "timezone": "Asia/Shanghai",
+        "duration_s": 157.36,
+        "max_speed_kmh": 36.1,
+        "max_edge_angle_deg": 51.1,
+        "tempo": {
+            "value": 0,
+            "unit": "turns/min"
+        },
+        "turn_count": 45,
+        "avg_radius_m": 10.06,
+        "distance_m": 987.68,
+        "vertical_drop_m": 152.52,
+        "iq": 117,
+        "iq_dimensions": {
+            "timing": 118.1,
+            "pressure": 101.9,
+            "flow": 116.2,
+            "consistency": 98.8
+        },
+        "score_version": "unknown"
+    },
+    "segments": [
+        {
+            "index": 0,
+            "start_time": "2026-12-15T12:18:50+08:00",
+            "technique": "skidding",
+            "turn_shape": "s_turn",
+            "turn_count": 14,
+            "max_speed_kmh": 24.7,
+            "max_edge_angle_deg": 26.5,
+            "vertical_drop_m": 52.04,
+            "tempo": {
+                "value": 16.79,
+                "unit": "turns/min"
+            },
+            "avg_radius_m": 9.622026726647222,
+            "iq": 92,
+            "iq_dimensions": {
+                "timing": 89.2,
+                "pressure": 78.6,
+                "flow": 101.2,
+                "consistency": 83.2
+            },
+            "diagnosis": {
+                "issue_id": "issue_closure_asymmetry",
+                "title": "\u5f2f\u5f62\u4e0d\u5bf9\u79f0-\u95ed\u5408\u4e0e\u5f00\u653e",
+                "affected_turns": 10,
+                "total_turns": 14,
+                "affected_ratio": 0.71,
+                "edge_bias": {
+                    "label": "\u524d\u540e\u5203\u76f8\u5f53",
+                    "value": "balanced"
+                },
+                "courses": [
+                    {
+                        "id": "trick_counted_rhythm_turns",
+                        "name": "\u6570\u8282\u62cd\u6ed1\u884c",
+                        "kind": "trick",
+                        "language": "zh"
+                    }
+                ]
+            },
+            "highlight": {
+                "status": "ready",
+                "headline": "\u8fd9\u4e00\u6bb5\u7acb\u5203\u8854\u63a5\u987a\u4e86\u4e00\u4e9b\uff0c\u5f2f\u91cc\u7684\u5f27\u7ebf\u8d70\u5f97\u66f4\u653e\u677e",
+                "why_good": "\u8fd9\u4e00\u6bb5\u6700\u7a33\u7684\u90a3\u51e0\u4e2a\u5f2f\uff0c\u6362\u5203\u65f6\u5203\u89d2\u662f\u987a\u7740\u5f27\u7ebf\u4e00\u70b9\u70b9\u52a0\u4e0a\u53bb\u7684\uff0c\u6ca1\u6709\u7a81\u7136\u7838\u4e0b\u53bb\uff0c\u6240\u4ee5\u7acb\u5203\u8854\u63a5\u6709\u8d77\u8272\u3002",
+                "next_run": "\u8bd5\u7740\u8d70\u5203\u5927\u5f2f\uff0c\u9760\u503e\u5012\u6162\u6162\u52a0\u5927\u5203\u89d2\uff0c\u8ba9\u811a\u5e95\u6293\u4f4f\u96ea\u9762"
+            }
+        },
+        {
+            "index": 1,
+            "start_time": "2026-12-15T12:19:40+08:00",
+            "technique": "skidding",
+            "turn_shape": "flat_s_turn",
+            "turn_count": 8,
+            "max_speed_kmh": 26,
+            "max_edge_angle_deg": 37.3,
+            "vertical_drop_m": 52.04,
+            "tempo": {
+                "value": 29.13,
+                "unit": "turns/min"
+            },
+            "avg_radius_m": 3.222885855863431,
+            "iq": 110,
+            "iq_dimensions": {
+                "timing": 111.8,
+                "pressure": 104.8,
+                "flow": 119.6,
+                "consistency": 98.8
+            },
+            "diagnosis": {
+                "issue_id": "issue_kicking_back_foot",
+                "title": "\u677f\u5c3e\u7529\u51fa\u53bb\u4e86\uff0c\u677f\u5934\u6ca1\u5148\u8fdb\u5f2f",
+                "affected_turns": 3,
+                "total_turns": 8,
+                "affected_ratio": 0.38,
+                "edge_bias": {
+                    "label": "\u524d\u5203\u66f4\u591a",
+                    "value": "toe_more"
+                },
+                "cause": "\u5165\u5f2f\u4e0d\u4f1a\u7528\u524d\u811a\u8e1d\u819d\u80ef\u5148\u62e7\u7740\u628a\u677f\u5934\u5e26\u51fa\u53bb\uff0c\u5165\u5f2f\u53ea\u80fd\u62ff\u540e\u811a\u628a\u677f\u5c3e\u6a2a\u626b\u5f00",
+                "next_try": "\u611f\u53d7\u524d\u811a\u300c\u753b\u300d\u51fa\u5f2f\u7684\u5f00\u5934\uff0c\u540e\u811a\u53ea\u662f\u8ddf",
+                "courses": [
+                    {
+                        "id": "trick_front_foot_entry",
+                        "name": "\u524d\u811a\u5165\u5f2f",
+                        "kind": "trick",
+                        "language": "zh"
+                    }
+                ]
+            },
+            "highlight": {
+                "status": "ready",
+                "headline": "\u5f2f\u4e0e\u5f2f\u4e4b\u95f4\u8282\u62cd\u7a33\u4e86\u4e00\u4e9b\uff0c\u8fd9\u4e00\u6bb5\u6ed1\u5f97\u8f7b\u5feb\u81ea\u5728",
+                "why_good": "\u6413\u96ea\u4e2d\u56de\u8f6c\u7684\u5f2f\u4e0e\u5f2f\u4e4b\u95f4\u95f4\u9694\u5300\u79f0\uff0c\u6700\u7a33\u7684\u90a3\u51e0\u4e2a\u5f2f\u63a5\u5f97\u8fde\u8d2f\uff0c\u901f\u5ea6\u4e0d\u5ffd\u5feb\u5ffd\u6162\uff0c\u8f6c\u5f2f\u8282\u594f\u7b97\u662f\u6709\u4e86\u8d77\u8272\u3002",
+                "next_run": "\u8bd5\u7740\u4ece\u7ffb\u677f\u6362\u5203\u5f00\u59cb\uff0c\u5148\u8ba9\u811a\u5e95\u8f7b\u4e00\u4e0b\uff0c\u518d\u538b\u524d\u819d\u6362\u5203"
+            }
+        },
+        {
+            "index": 2,
+            "start_time": "2026-12-15T12:20:15+08:00",
+            "technique": "skidding",
+            "turn_shape": "s_turn",
+            "turn_count": 11,
+            "max_speed_kmh": 36.1,
+            "max_edge_angle_deg": 41.4,
+            "vertical_drop_m": 84.64,
+            "tempo": {
+                "value": 19.32,
+                "unit": "turns/min"
+            },
+            "avg_radius_m": 9.12197304460504,
+            "iq": 117,
+            "iq_dimensions": {
+                "timing": 118.1,
+                "pressure": 101.9,
+                "flow": 116.2,
+                "consistency": 98.8
+            },
+            "highlight": {
+                "status": "ready",
+                "headline": "\u5f2f\u91cc\u7684\u7acb\u5203\u6709\u8d77\u8272\u4e86\uff0c\u8fd9\u4e00\u6bb5\u6ed1\u5f97\u8212\u5c55\u53c8\u5c3d\u5174",
+                "why_good": "\u8fd9\u4e00\u6bb5\u6413\u96ea\u4e2d\u56de\u8f6c\uff0c\u6362\u5203\u65f6\u677f\u5e95\u6709\u4e00\u6bb5\u5e73\u7684\u8fc7\u7a0b\uff0c\u5203\u662f\u6162\u6162\u52a0\u4e0a\u53bb\u7684\uff0c\u6700\u7a33\u7684\u90a3\u51e0\u4e2a\u5f2f\u7acb\u5203\u987a\u4e86\u4e00\u4e9b\u3002",
+                "next_run": "\u8bd5\u7740\u7ffb\u677f\u6362\u5203\uff0c\u5148\u628a\u677f\u5e95\u653e\u5e73\uff0c\u518d\u8ba9\u524d\u819d\u5e26\u7740\u9acb\u90e8\u6362\u8fc7\u53bb"
+            }
+        },
+        {
+            "index": 3,
+            "start_time": "2026-12-15T12:20:49+08:00",
+            "technique": "skidding",
+            "turn_shape": "s_turn",
+            "turn_count": 12,
+            "max_speed_kmh": 36.1,
+            "max_edge_angle_deg": 51.1,
+            "vertical_drop_m": 84.64,
+            "tempo": {
+                "value": 18.54,
+                "unit": "turns/min"
+            },
+            "avg_radius_m": 15.993627399136466,
+            "iq": 109,
+            "iq_dimensions": {
+                "timing": 121.8,
+                "pressure": 103.9,
+                "flow": 124,
+                "consistency": 103.3
+            },
+            "highlight": {
+                "status": "ready",
+                "headline": "\u51fa\u5f2f\u4e00\u8def\u5706\u5230\u6536\u5c3e\uff0c\u8fd9\u4e00\u6bb5\u6ed1\u5f97\u8f7b\u5feb\u53c8\u6709\u5e95\u6c14",
+                "why_good": "\u8fd9\u4e00\u6bb5\u6700\u7a33\u7684\u90a3\u51e0\u4e2a\u5f2f\uff0c\u4ece\u5165\u5f2f\u5230\u51fa\u5f2f\u90fd\u8d70\u6210\u5706\u6da6\u5f27\u5ea6\uff0c\u677f\u5b50\u987a\u7740\u5f27\u7ebf\u81ea\u5df1\u8f6c\u5b8c\uff0c\u8bf4\u660e\u4f60\u7684\u5f2f\u5f62\u5b8c\u6574\u6b63\u6709\u8d77\u8272\u3002",
+                "next_run": "\u8bd5\u7740\u7ffb\u677f\u6362\u5203\uff0c\u677f\u5e95\u653e\u5e73\u540e\u6162\u6162\u538b\u4f4e\u524d\u819d\uff0c\u8ba9\u5203\u6e10\u6e10\u6293\u4f4f\u96ea"
+            }
+        }
+    ],
+    "report": {
+        "status": "generated",
+        "language": "zh",
+        "conclusion": "\u524d\u9762\u6413\u96ea\uff0c\u540e\u9762\u6362\u6210\u8d70\u5203\uff0c\u4e00\u8d9f\u91cc\u4e24\u79cd\u6ed1\u6cd5\u6362\u7740\u6765\uff0c\u8fd9\u79cd\u6df7\u642d\u633a\u6709\u610f\u601d\u3002",
+        "headline": "\u6362\u5203\u8d77\u624b\u540e\u811a\u5148\u52a8\uff0c\u677f\u5c3e\u5148\u626b\u51fa\u53bb\uff0c\u5f2f\u8fd8\u662f\u63a5\u4f4f\u4e86",
+        "memory_headline": "45\u4e2a\u5f2f\uff0c\u540e\u534a\u7a0b\u6084\u6084\u8d70\u8d77\u4e86\u5203",
+        "next_focus": [
+            {
+                "name": "\u524d\u811a\u5165\u5f2f",
+                "summary": "\u6362\u5203\u65f6\u524d\u817f\u5148\u5f2f\u66f2\uff0c\u628a\u91cd\u5fc3\u7ed9\u524d\u811a\uff0c\u5e26\u7740\u677f\u5934\u5165\u5f2f\u3002"
+            },
+            {
+                "name": "\u66f4\u65e9\u7acb\u5203",
+                "summary": "\u5728\u677f\u5934\u51b2\u5411\u5c71\u4e0b\u4e4b\u524d\uff0c\u5c31\u6362\u5230\u4e0b\u4e00\u4e2a\u5203\u4e0a\u3002"
+            }
+        ],
+        "detailed_summary": "\u6362\u5203\u521a\u8d77\u624b\uff0c\u540e\u811a\u5148\u628a\u677f\u5c3e\u626b\u51fa\u53bb\uff0c\u677f\u5934\u665a\u4e00\u6b65\u624d\u5b9a\u65b9\u5411\uff0c\u811a\u4e0b\u4f1a\u7a7a\u4e00\u4e0b\uff1b\u5f2f\u8fd8\u662f\u8fde\u4e86\u4e0b\u6765\u3002",
+        "deep_dive": {
+            "cause_chain": "\u5f00\u59cb\u6362\u5203\u65f6\u5982\u679c\u540e\u811a\u5148\u53d1\u529b\u731b\u626b\u677f\u5c3e\uff0c\u677f\u5934\u8fd8\u6ca1\u5e26\u51fa\u65b9\u5411\uff0c\u677f\u5b50\u5c31\u4f1a\u5148\u88ab\u540e\u811a\u5e26\u504f\u3002",
+            "data": "\u7b2c2\u6bb5\u76848\u4e2a\u5f2f\u91cc\u67093\u4e2a\u51fa\u73b0\u7529\u677f\u5c3e\uff0c\u5168\u5728\u524d\u5203\uff0c\u6362\u5203\u8d77\u624b\u90a3\u4e00\u4e0b\u677f\u5c3e\u5148\u4e8e\u677f\u5934\u626b\u51fa\u53bb\u3002",
+            "drills": "\u6362\u5203\u65f6\u524d\u817f\u819d\u76d6\u548c\u811a\u8e1d\u591a\u5f2f\u4e00\u4e9b\uff0c\u91cd\u5fc3\u538b\u5230\u524d\u811a\uff1b\u5165\u5f2f\u9010\u6e10\u7acb\u5203\uff0c\u91cd\u5fc3\u6536\u5230\u53cc\u811a\u4e4b\u95f4\uff1b\u522b\u4e00\u76f4\u538b\u7740\u677f\u5934\uff0c\u540e\u811a\u4e5f\u522b\u5de6\u53f3\u8e22\u3002",
+            "skills": "\u7528\u524d\u811a\u5e26\u52a8\u96ea\u677f\u66f4\u5feb\u5165\u5f2f\u7684\u80fd\u529b\uff0c\u6362\u5203\u65f6\u8ba9\u677f\u5934\u5148\u5e26\u51fa\u65b9\u5411\u3002"
+        },
+        "did_well": [
+            "\u8fd9\u8d9f\u6413\u96ea\u6bd4\u4f60\u5e73\u65f6\u7684\u53d1\u6325\u8981\u66f4\u597d\uff0c\u4e5f\u662f\u4f60\u76ee\u524d\u6ed1\u5f97\u6700\u597d\u7684\u4e00\u8d9f\u6413\u96ea\u3002",
+            "\u6362\u6210\u8d70\u5203\u7684\u90a3\u51e0\u8d9f\u5f2f\u91cc\uff0c\u7acb\u5203\u662f\u4e00\u70b9\u70b9\u52a0\u4e0a\u6765\u7684\uff0c\u901f\u5ea6\u4e5f\u4fdd\u6301\u5f97\u4f4f\uff0c\u6ca1\u600e\u4e48\u5ffd\u5feb\u5ffd\u6162\u3002"
+        ],
+        "improvement": {
+            "next_try": "\u6362\u5203\u4e00\u5f00\u59cb\u5c31\u5f2f\u524d\u817f\u819d\u76d6\u548c\u811a\u8e1d\uff0c\u91cd\u5fc3\u538b\u5230\u524d\u811a\uff0c\u5e26\u7740\u677f\u5934\u5165\u5f2f",
+            "why": "\u524d\u811a\u5148\u5e26\u677f\u5934\u5165\u5f2f\uff0c\u540e\u811a\u5c31\u4e0d\u4f1a\u62a2\u5728\u677f\u5934\u524d\u9762\u628a\u677f\u5c3e\u626b\u51fa\u53bb\u3002"
+        }
+    },
+    "notes": [
+        "\u65f6\u95f4\u5e26\u65f6\u533a\u504f\u79fb\uff0c\u6309\u6ed1\u884c\u6240\u5728\u5730\u7684\u65f6\u533a\uff1btimezone \u4e3a IANA \u65f6\u533a\u540d\uff0c\u7f3a\u5931\u65f6\u4e3a UTC\u3002",
+        "\u5355\u4f4d\uff1a\u901f\u5ea6 km/h\uff08\u8bbe\u5907\u4f30\u7b97\u503c\uff09\u3001\u89d2\u5ea6\u4e3a\u5ea6\u3001\u8ddd\u79bb\u548c\u843d\u5dee\u4e3a\u7c73\u3001\u65f6\u957f\u4e3a\u79d2\u3001\u8282\u594f\u4e3a\u6b21/\u5206\u949f\uff08\u5f85\u7b97\u6cd5\u786e\u8ba4\uff09\u3002",
+        "IQ \u548c\u56db\u4e2a\u7ef4\u5ea6\uff08\u65f6\u673a\u3001\u65bd\u538b\u3001\u6d41\u7545\u6027\u3001\u4e00\u81f4\u6027\uff09\u4e3a\u5c55\u793a\u5206\uff0c\u53ef\u4ee5\u9ad8\u4e8e 100\u3002",
+        "score_version \u4e0d\u540c\u7684\u5206\u6570\u53e3\u5f84\u53ef\u80fd\u4e0d\u540c\uff0c\u4e0d\u8981\u5408\u5e76\u8ba1\u7b97\u6216\u76f4\u63a5\u6bd4\u8f83\uff1bunknown \u8868\u793a\u53d6\u4e0d\u5230\u3002",
+        "\u503c\u4e3a requires_pro \u7684\u5b57\u6bb5\u9700\u8981 Heygo Pro\u3002",
+        "\u62a5\u544a\u6b63\u6587\u4fdd\u6301\u751f\u6210\u65f6\u7684\u8bed\u8a00\uff0c\u89c1 language \u5b57\u6bb5\u3002",
+        "\u5bf9\u5e94\u8bfe\u7a0b\u7684\u540d\u79f0\u76ee\u524d\u53ea\u6709\u4e2d\u6587\u3002"
+    ]
+}

@@ -40,7 +40,7 @@ def _manifest(max_clips: int = 4) -> dict:
 
 class ResolveSourceTests(unittest.TestCase):
     def test_absolute_path_returned_as_is(self):
-        p = Path("/some/abs/video.mp4")
+        p = Path(Path.cwd().anchor) / "some" / "abs" / "video.mp4"
         self.assertEqual(render.resolve_source(str(p)), p)
 
     def test_source_root_wins(self):

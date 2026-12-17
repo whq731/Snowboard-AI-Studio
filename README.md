@@ -4,14 +4,48 @@ Heygo 滑行数据（分段级）× DJI Osmo 360 视频 → 自动选片 → HUD
 **全本地、确定性、零大模型 Token**：Python 标准库 + ffmpeg，无第三方运行时依赖。
 
 - 交接文档（接手先读）：[HANDOFF.md](HANDOFF.md)
-- 设计文档：[DESIGN.md](DESIGN.md)
-- M0 报告（环境检查 / 技术选型 / 阻塞项）：[docs/M0_REPORT.md](docs/M0_REPORT.md)
+- 设计文档（当前基线 v1.0）：[DESIGN.md](DESIGN.md)
+- **v1.0 进展报告（M0→M1→M2 实测 / 阻塞项 / 下一步）**：[docs/V1_PROGRESS.md](docs/V1_PROGRESS.md)
+- M0 报告（旧版实现的环境记录）：[docs/M0_REPORT.md](docs/M0_REPORT.md)
 - Windows 运行指南：[docs/WINDOWS_GUIDE.md](docs/WINDOWS_GUIDE.md)
-- 测试与端到端 demo 结果：[docs/TEST_REPORT.md](docs/TEST_REPORT.md)
+- 旧版测试与端到端 demo 结果：[docs/TEST_REPORT.md](docs/TEST_REPORT.md)
 
 ---
 
-## 快速开始（Windows / macOS 通用）
+## v1.0 快速开始（`python -m snowboard`，DESIGN.md 基线）
+
+> 2026-12-17 起 `DESIGN.md` v1.0 是唯一设计基线，新代码在根目录 `snowboard/` 包（SQLite 目录 + 素材索引 + 时间校准 + 竖屏 EDL v1 + 1080×1920 成片）。旧 `snowboard.py` / `src/snowboard_studio/` 保留可运行（150 条单测中含旧版 96 条）。
+
+依赖：Python ≥ 3.10、ffmpeg/ffprobe（libx264 + libass）、ExifTool（推荐，缺了会降级）、可选 DJI Studio（仅导出 `.OSV` 时需要）。
+
+```powershell
+# 1) Heygo 归档入库（离线 JSON；data/raw/heygo 已有 10 天 132 趟，旧 data/heygo 会自动原样迁移）
+python -m snowboard ingest --heygo-json data/raw/heygo --heygo-only
+
+# 2) 素材入库 + 自动索引（OSV / 已导出 MP4 / LRF；只读，不改原文件）
+python -m snowboard ingest --media "D:\footage"
+
+# 3) 人工锚点校准相机时差并查看分段映射（VIDEO_S@Heygo ISO 时间）
+python -m snowboard sync --date 2026-12-15 --anchor "137@2026-12-15T12:20:49+08:00" --save
+
+# 4) 生成 30s 竖屏 EDL（tiktok_15s / tiktok_30s / tiktok_60s）
+python -m snowboard select --date 2026-12-15 --preset tiktok_30s --run-index 7
+
+# 5) 预览 / dry-run ffmpeg 命令 / 渲染成片（输出 output/<date>/<project>.mp4）
+python -m snowboard preview --project 2026-12-15-r07-tiktok_30s --commands
+python -m snowboard render --project 2026-12-15-r07-tiktok_30s --offline
+
+# 无真实素材时：用明确标记的合成竖屏测试视频跑通 M2 基线（out/demo_v1/）
+python -m snowboard demo
+```
+
+- `recap`（雪日海报 + 模板报告）属 M3，当前返回明确未实现提示（退出码 2）。
+- 配置在 `configs/presets.json`（时区、竖屏预设、评分权重、渲染/HUD 默认）。测试：`python -m unittest discover -s tests -p "test_*.py"`（150 条）。
+- 当前阻塞：缺一份 2026-12-15 真实 Osmo 360 素材做真实时间轴/校准实测，详见 [docs/V1_PROGRESS.md](docs/V1_PROGRESS.md)。
+
+---
+
+## 旧版快速开始（`python snowboard.py`，参考实现，仍可运行）
 
 要求：Python ≥ 3.10、ffmpeg（需带 libx264 与 subtitles/libass 滤镜；Windows 用 `winget install Gyan.FFmpeg` 即可）。
 不需要 `pip install`，克隆后直接跑：

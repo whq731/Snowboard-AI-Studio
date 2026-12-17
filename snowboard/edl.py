@@ -1,0 +1,488 @@
+"""候选评分与剪辑清单 EDL v1（DESIGN.md §7 / §8.3）。
+
+评分（P0 规则引擎）：
+- 指标：IQ / 流畅性(flow) / 立刃峰值(edge) / 时机(timing) / 一致性(consistency)；
+- 权重（默认，可配置）：0.30 / 0.25 / 0.20 / 0.15 / 0.10；
+- 先在同一评分版本、同一雪日的分段集合内做百分位归一化 N(x) ∈ [0,1]；
+- 缺失指标按可用权重重新归一化；无任何指标的候选得 0 分；
+- 不把速度作为目标，不鼓励追求极限刃角。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Optional
+
+from .errors import EdlError
+from .sync import AssetWindow, Calibration, IntervalMapping, map_interval
+from .timeutil import iso_utc, parse_aware
+
+EDL_SCHEMA_VERSION = 1
+
+METRIC_LABELS = {
+    "iq": "IQ",
+    "flow": "流畅性",
+    "edge": "立刃峰值",
+    "timing": "时机",
+    "consistency": "一致性",
+}
+
+
+@dataclass
+class SegmentView:
+    run_id: str
+    run_index: int
+    idx: int
+    start: datetime
+    end: datetime
+    start_local: str
+    end_local: str
+    boundary_source: str
+    metrics: dict
+    diagnosis: Optional[dict] = None
+    highlight: Optional[dict] = None
+    score_version: Optional[str] = None
+
+
+# ----------------------------- 数据读取 -----------------------------
+
+
+def _run_row(conn, run_id: str):
+    row = conn.execute("SELECT * FROM run WHERE run_id = ?", (run_id,)).fetchone()
+    if not row:
+        raise EdlError(f"未找到 run：{run_id}")
+    return row
+
+
+def find_run(conn, date: str, *, run_id: Optional[str] = None,
+             run_index: Optional[int] = None) -> Any:
+    if run_id:
+        row = _run_row(conn, run_id)
+        if row["day_id"] != date:
+            raise EdlError(f"run {run_id} 不属于 {date}（属于 {row['day_id']}）")
+        return row
+    if run_index is not None:
+        row = conn.execute(
+            "SELECT * FROM run WHERE day_id = ? AND run_index = ?", (date, int(run_index))
+        ).fetchone()
+        if not row:
+            raise EdlError(f"{date} 没有第 {run_index} 趟")
+        return row
+    # 默认：当天有明细且 IQ 最高的趟
+    row = conn.execute(
+        "SELECT * FROM run WHERE day_id = ? AND has_detail = 1 ORDER BY iq DESC, run_index ASC LIMIT 1",
+        (date,),
+    ).fetchone()
+    if not row:
+        raise EdlError(f"{date} 没有任何带 get_run 明细的趟，无法生成分段级 EDL")
+    return row
+
+
+def load_segments(conn, run_id: str) -> list[SegmentView]:
+    run = _run_row(conn, run_id)
+    rows = conn.execute(
+        "SELECT * FROM segment WHERE run_id = ? ORDER BY idx ASC", (run_id,)
+    ).fetchall()
+    out: list[SegmentView] = []
+    for r in rows:
+        out.append(SegmentView(
+            run_id=run_id, run_index=int(run["run_index"]), idx=int(r["idx"]),
+            start=parse_aware(r["start_utc"]), end=parse_aware(r["end_utc_inferred"]),
+            start_local=r["start_local"], end_local=r["end_local_inferred"],
+            boundary_source=r["boundary_source"],
+            metrics=json.loads(r["metrics_json"] or "{}"),
+            diagnosis=json.loads(r["diagnosis_json"]) if r["diagnosis_json"] else None,
+            highlight=json.loads(r["highlight_json"]) if r["highlight_json"] else None,
+            score_version=run["score_version"],
+        ))
+    return out
+
+
+def load_day_segments(conn, date: str, score_version: Optional[str]) -> list[SegmentView]:
+    """同一天、同一 score_version 的所有有明细分段（用于百分位归一化的候选集合）。"""
+    rows = conn.execute(
+        """SELECT s.*, r.run_index AS run_index, r.score_version AS score_version
+           FROM segment s JOIN run r ON r.run_id = s.run_id
+           WHERE r.day_id = ? ORDER BY r.run_index ASC, s.idx ASC""",
+        (date,),
+    ).fetchall()
+    out: list[SegmentView] = []
+    for r in rows:
+        if score_version is not None and r["score_version"] != score_version:
+            continue
+        out.append(SegmentView(
+            run_id=r["run_id"], run_index=int(r["run_index"]), idx=int(r["idx"]),
+            start=parse_aware(r["start_utc"]), end=parse_aware(r["end_utc_inferred"]),
+            start_local=r["start_local"], end_local=r["end_local_inferred"],
+            boundary_source=r["boundary_source"],
+            metrics=json.loads(r["metrics_json"] or "{}"),
+            diagnosis=json.loads(r["diagnosis_json"]) if r["diagnosis_json"] else None,
+            highlight=json.loads(r["highlight_json"]) if r["highlight_json"] else None,
+            score_version=r["score_version"],
+        ))
+    return out
+
+
+# ----------------------------- 评分 -----------------------------
+
+
+def metric_value(seg: SegmentView, key: str) -> Optional[float]:
+    m = seg.metrics
+    raw: Any
+    if key == "iq":
+        raw = m.get("iq")
+    elif key == "edge":
+        raw = m.get("max_edge_angle_deg")
+    elif key in ("flow", "timing", "consistency"):
+        raw = (m.get("iq_dimensions") or {}).get(key)
+    else:
+        return None
+    if raw is None:
+        return None
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def percentile_ranks(values: list[Optional[float]]) -> list[Optional[float]]:
+    """百分位归一化到 [0,1]：严格小于自己的样本数 / (n-1)；全部相等时取 0.5。"""
+    present = [v for v in values if v is not None]
+    n = len(present)
+    if n == 0:
+        return [None] * len(values)
+    lo, hi = min(present), max(present)
+    out: list[Optional[float]] = []
+    for v in values:
+        if v is None:
+            out.append(None)
+        elif n == 1 or hi == lo:
+            out.append(0.5)
+        else:
+            lower = sum(1 for x in present if x < v)
+            out.append(round(lower / (n - 1), 4))
+    return out
+
+
+def score_segments(
+    segments: list[SegmentView],
+    weights: dict[str, float],
+    pool: Optional[list[SegmentView]] = None,
+) -> dict[tuple[str, int], dict]:
+    """对 segments 打分；百分位分布取自 pool（缺省为 segments 本身）。
+
+    返回 {(run_id, idx): {"score": float, "evidence": {...}}}。
+    """
+    dist = pool if pool is not None else segments
+    metrics = list(weights.keys())
+    ranks_by_metric: dict[str, list[Optional[float]]] = {}
+    for key in metrics:
+        ranks_by_metric[key] = percentile_ranks([metric_value(s, key) for s in dist])
+    # 分布池 → 分数查找
+    pool_score: dict[tuple[str, int], dict] = {}
+    for i, seg in enumerate(dist):
+        used: dict[str, dict] = {}
+        wsum = 0.0
+        ssum = 0.0
+        for key in metrics:
+            w = float(weights.get(key, 0.0))
+            n = ranks_by_metric[key][i]
+            if n is None or w <= 0:
+                continue
+            used[key] = {"value": metric_value(seg, key), "percentile": n, "weight": w}
+            wsum += w
+            ssum += w * n
+        score = round(ssum / wsum, 4) if wsum > 0 else 0.0
+        pool_score[(seg.run_id, seg.idx)] = {
+            "score": score,
+            "evidence": {
+                "metrics": used,
+                "weights_used_sum": round(wsum, 4),
+                "missing": [k for k in metrics if k not in used],
+                "basis": "day_percentile" if pool is not None else "run_percentile",
+            },
+        }
+    return {key: pool_score[key] for key in ((s.run_id, s.idx) for s in segments)}
+
+
+# ----------------------------- EDL 构建 -----------------------------
+
+
+def _clip_evidence(ev: dict) -> dict:
+    return ev
+
+
+def build_edl(
+    conn,
+    *,
+    date: str,
+    preset_name: str,
+    cfg: dict,
+    run_id: Optional[str] = None,
+    run_index: Optional[int] = None,
+    calibration: Optional[Calibration] = None,
+    assets: Optional[list[AssetWindow]] = None,
+    sort: str = "score",
+    now: Optional[datetime] = None,
+) -> dict:
+    """生成一条竖屏成片的 EDL v1（并返回 dict，不写文件）。"""
+    from .config import get_preset
+    from .sync import asset_windows_from_db, load_latest_calibration
+
+    preset = get_preset(cfg, preset_name)
+    run = find_run(conn, date, run_id=run_id, run_index=run_index)
+    run_id = str(run["run_id"])
+    segments = load_segments(conn, run_id)
+    if not segments:
+        raise EdlError(f"run {run_id} 没有分段明细（get_run），无法生成分段级 EDL")
+
+    all_assets = assets if assets is not None else asset_windows_from_db(conn)
+    if not all_assets:
+        raise EdlError("素材库为空：请先运行 ingest --media <素材目录> 建立素材索引")
+
+    calib = calibration if calibration is not None else load_latest_calibration(conn, date)
+    calib_warning = None
+    if calib is None:
+        ref_start = min(a.camera_start for a in all_assets)
+        calib = Calibration(
+            offset_ms=0.0, drift=0.0, residual_ms=0.0, confidence="uncalibrated",
+            ref_camera_utc=iso_utc(ref_start), anchors=[],
+        )
+        calib_warning = "未校准：按 delta=0 映射（假设相机时钟与 Heygo 一致），请用 sync --anchor 校准"
+
+    warnings: list[str] = []
+    if calib_warning:
+        warnings.append(calib_warning)
+
+    score_version = run["score_version"]
+    pool = load_day_segments(conn, date, score_version)
+    if not pool:
+        pool = segments
+    if score_version in (None, "unknown"):
+        warnings.append("score_version=unknown：评分口径不明，百分位仅作同日启发式排序依据")
+
+    weights = dict(cfg.get("scoring_weights") or {})
+    if not weights:
+        raise EdlError("配置缺少 scoring_weights")
+    scores = score_segments(segments, weights, pool=pool if len(pool) >= len(segments) else None)
+    basis = "day_percentile" if len(pool) >= len(segments) else "run_percentile"
+
+    candidates: list[dict] = []
+    for seg in segments:
+        mapping: IntervalMapping = map_interval(seg.start, seg.end, calib, all_assets)
+        ev = scores[(seg.run_id, seg.idx)]
+        if mapping.status not in ("full", "partial") or not mapping.pieces:
+            warnings.append(
+                f"第{seg.idx + 1}段（idx={seg.idx}）无法自动选片：{mapping.status}；"
+                + "；".join(mapping.warnings)
+            )
+            continue
+        piece = max(mapping.pieces, key=lambda p: p.covered_s)
+        if mapping.status == "partial":
+            for w in mapping.warnings:
+                warnings.append(f"第{seg.idx + 1}段: {w}")
+        if len(mapping.pieces) > 1:
+            warnings.append(
+                f"第{seg.idx + 1}段跨 {len(mapping.pieces)} 个素材，仅取覆盖最长的 {piece.asset_id}"
+            )
+        candidates.append({
+            "seg": seg, "mapping": mapping, "piece": piece, "score": ev["score"],
+            "evidence": ev["evidence"], "covered_s": piece.covered_s,
+        })
+
+    if not candidates:
+        raise EdlError("没有任何分段能映射到已索引的素材（检查校准/素材时间）")
+
+    if sort == "chronological":
+        ordered = sorted(candidates, key=lambda c: (c["seg"].start, c["seg"].idx))
+    elif sort == "score":
+        ordered = sorted(candidates, key=lambda c: (-c["score"], c["seg"].start, c["seg"].idx))
+    else:
+        raise EdlError(f"未知排序方式：{sort!r}（可选 score / chronological）")
+
+    target = float(preset["target_duration_s"])
+    max_clip = float(preset["max_clip_s"])
+    min_clip = float(preset.get("min_clip_s", 2.0))
+    max_clips = int(preset["max_clips"])
+    canvas = dict(preset["canvas"])
+
+    clips: list[dict] = []
+    remaining = target
+    timeline_in = 0.0
+    for cand in ordered:
+        if remaining <= 0.05 or len(clips) >= max_clips:
+            break
+        seg: SegmentView = cand["seg"]
+        piece = cand["piece"]
+        avail = min(cand["covered_s"], piece.video_out_s - piece.video_in_s)
+        take = round(min(max_clip, remaining, avail), 3)
+        if take < min_clip:
+            continue
+        src_in = round(piece.video_in_s, 3)
+        src_out = round(src_in + take, 3)
+        m = seg.metrics
+        dims = m.get("iq_dimensions") or {}
+        hud = {
+            "iq": m.get("iq"),
+            "max_edge_angle_deg": m.get("max_edge_angle_deg"),
+            "max_speed_kmh": m.get("max_speed_kmh"),
+            "turn_count": m.get("turn_count"),
+            "tempo_turns_per_min": (m.get("tempo") or {}).get("value"),
+            "iq_dimensions": dims,
+            "run_iq": run["iq"],
+            "run_max_edge_angle_deg": (json.loads(run["metrics_json"]) or {}).get("max_edge_angle_deg"),
+            "run_max_speed_kmh": (json.loads(run["metrics_json"]) or {}).get("max_speed_kmh"),
+            "highlight_headline": (seg.highlight or {}).get("headline"),
+            "diagnosis_title": (seg.diagnosis or {}).get("title"),
+        }
+        clips.append({
+            "clip_id": f"{date}-r{int(run['run_index']):02d}-s{seg.idx:02d}",
+            "asset_id": piece.asset_id,
+            "asset_file": Path(piece.path).name if piece.path else None,
+            "run_id": run_id,
+            "run_index": int(run["run_index"]),
+            "segment_index": seg.idx,
+            "source_in_s": src_in,
+            "source_out_s": src_out,
+            "timeline_in_s": round(timeline_in, 3),
+            "playback_rate": 1.0,
+            "view": {"yaw": 0, "pitch": 0, "fov": 90},
+            "stats_scope": "source_segment",
+            "hud": hud,
+            "telemetry_start": seg.start_local,
+            "telemetry_end": seg.end_local,
+            "boundary_source": "inferred",
+            "review_status": "pending",
+            "candidate_score": cand["score"],
+            "evidence": cand["evidence"],
+            "mapping_status": cand["mapping"].status,
+        })
+        timeline_in += take
+        remaining -= take
+
+    if not clips:
+        raise EdlError("按当前预设没有可用的片段（片段都短于 min_clip_s 或目标时长已满足）")
+    if remaining > 0.05:
+        warnings.append(
+            f"素材时长不足：目标 {target:.1f}s，实际 {round(timeline_in, 2)}s（已选 {len(clips)} 段）"
+        )
+
+    edl = {
+        "schema_version": EDL_SCHEMA_VERSION,
+        "preset": preset_name,
+        "date": date,
+        "canvas": {"width": int(canvas["width"]), "height": int(canvas["height"]), "fps": int(canvas["fps"])},
+        "clips": clips,
+        "generated_at": iso_utc(now or datetime.now(timezone.utc)),
+        "run": {
+            "run_id": run_id,
+            "run_index": int(run["run_index"]),
+            "start_time": run["start_local"],
+            "duration_s": round(int(run["duration_ms"]) / 1000.0, 3),
+            "iq": run["iq"],
+            "score_version": score_version,
+        },
+        "calibration": calib.to_dict(),
+        "selection": {
+            "sort": sort,
+            "weights": weights,
+            "normalization_scope": basis,
+            "pool_size": len(pool) if basis == "day_percentile" else len(segments),
+            "target_duration_s": target,
+            "max_clip_s": max_clip,
+            "achieved_duration_s": round(timeline_in, 3),
+        },
+        "warnings": warnings,
+    }
+    errors = validate_edl(edl)
+    if errors:
+        raise EdlError("生成的 EDL 未通过校验：" + "；".join(errors))
+    return edl
+
+
+def validate_edl(edl: dict) -> list[str]:
+    """返回错误列表；空表示合法。"""
+    errs: list[str] = []
+    if not isinstance(edl, dict):
+        return ["EDL 顶层必须是 JSON 对象"]
+    if edl.get("schema_version") != EDL_SCHEMA_VERSION:
+        errs.append(f"schema_version 必须为 {EDL_SCHEMA_VERSION}")
+    for key in ("preset", "date", "canvas", "clips"):
+        if key not in edl:
+            errs.append(f"缺少 {key}")
+    canvas = edl.get("canvas")
+    if isinstance(canvas, dict):
+        for k in ("width", "height", "fps"):
+            if not isinstance(canvas.get(k), int) or canvas.get(k, 0) <= 0:
+                errs.append(f"canvas.{k} 必须为正整数")
+    else:
+        errs.append("canvas 必须为对象")
+    clips = edl.get("clips")
+    if not isinstance(clips, list) or not clips:
+        errs.append("clips 必须为非空数组")
+        return errs
+    prev_end: Optional[float] = None
+    for i, c in enumerate(clips):
+        pre = f"clips[{i}]"
+        if not isinstance(c, dict):
+            errs.append(f"{pre} 必须是对象")
+            continue
+        for k in ("asset_id", "run_id", "segment_index", "source_in_s", "source_out_s",
+                  "timeline_in_s", "playback_rate", "stats_scope", "hud", "boundary_source"):
+            if k not in c:
+                errs.append(f"{pre}.{k} 缺失")
+        try:
+            si, so = float(c["source_in_s"]), float(c["source_out_s"])
+            ti, rate = float(c["timeline_in_s"]), float(c["playback_rate"])
+        except (KeyError, TypeError, ValueError):
+            errs.append(f"{pre} 时间/速率字段必须为数字")
+            continue
+        if si < 0:
+            errs.append(f"{pre}.source_in_s 不能为负")
+        if so <= si:
+            errs.append(f"{pre}: source_out_s 必须大于 source_in_s")
+        if rate <= 0:
+            errs.append(f"{pre}.playback_rate 必须为正数")
+        if prev_end is not None and abs(ti - prev_end) > 0.01:
+            errs.append(f"{pre}.timeline_in_s({ti}) 与上一片段结束({prev_end})不连续")
+        prev_end = round(ti + (so - si) / rate, 3)
+        if c.get("stats_scope") != "source_segment":
+            errs.append(f"{pre}.stats_scope 必须为 source_segment")
+        if not isinstance(c.get("hud"), dict):
+            errs.append(f"{pre}.hud 必须为对象")
+    return errs
+
+
+def save_edl(edl: dict, project_dir: str | Path) -> Path:
+    errs = validate_edl(edl)
+    if errs:
+        raise EdlError("EDL 校验失败：" + "；".join(errs))
+    d = Path(project_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / "edl.json"
+    p.write_text(json.dumps(edl, ensure_ascii=False, indent=2), encoding="utf-8")
+    return p
+
+
+def load_edl(path: str | Path) -> dict:
+    p = Path(path)
+    if not p.exists():
+        raise EdlError(f"EDL 不存在：{p}")
+    try:
+        edl = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise EdlError(f"EDL JSON 损坏：{p}（{exc}）") from exc
+    errs = validate_edl(edl)
+    if errs:
+        raise EdlError("EDL 校验失败：" + "；".join(errs))
+    return edl
+
+
+def input_hash(edl: dict) -> str:
+    """对 EDL 做稳定指纹（忽略 generated_at）。"""
+    clone = {k: v for k, v in edl.items() if k != "generated_at"}
+    return hashlib.sha256(json.dumps(clone, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()

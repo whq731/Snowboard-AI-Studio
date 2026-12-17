@@ -45,6 +45,7 @@ OK
 | Windows 反斜杠路径在 macOS 上无法解析文件名 | `test_parse_osv_and_mp4_names` 失败 | `parse_camera_filename` 改用正则按 `\` 与 `/` 切分（跨平台一致） |
 | ffconcat 路径含单引号 | 用真实 ffmpeg 实测 `it's here` 目录：`'\''` 转义可被正确解析（2 段拼接 2.00s 成功） | 保留实现并写成单测 |
 | macOS 临时目录 `/var` → `/private/var` 软链导致路径断言不等 | `test_render` 失败 | 测试改为比较 `resolve()` 后的路径 |
+| Windows 上 `test_absolute_path_returned_as_is` 失败：用例写死 POSIX 路径 `/some/abs/video.mp4`，Windows 下不是绝对路径 | Windows 实机首跑 95/96（6 条 ffmpeg 用例被跳过） | 测试改用 `Path(Path.cwd().anchor) / "some" / "abs" / "video.mp4"`，两平台均为绝对路径 |
 
 ---
 
@@ -127,7 +128,7 @@ python snowboard.py demo
 |---|---|---|
 | 真实 Osmo 360 `.OSV` / DJI Studio 导出 MP4 | ⛔ 未测 | 无素材（M0 阻塞项 B1） |
 | 真实相机时钟偏移量 | ⛔ 未知 | 需上面素材 + 人工锚点 |
-| Windows 实机运行 | ⛔ 未测 | 本会话在 macOS；脚本与测试均跨平台，按 `docs/WINDOWS_GUIDE.md` 一条命令复跑即可 |
-| ffprobe 容器探测分支 | ⚠️ 仅代码路径 | 本机无 ffprobe；缺失时回退 `ffmpeg -i` 分支已测 |
+| Windows 实机运行 | ✅ 已测（2026-12-17，Win11 + RTX 4060 Ti + FFmpeg 9.1 full build） | 96 条全过（含 4 条真实 ffmpeg e2e）；`demo` 正常出片 `out\demo\demo_highlights_2026-12-15_r07.mp4`（107.42s / h264 960x540@15fps + AAC / 15 MB），抽帧确认 HUD 中文渲染正常；修复 1 条 POSIX 路径断言 |
+| ffprobe 容器探测分支 | ⚠️ macOS 仅代码路径；Windows 已实测 | Windows 装 FFmpeg 后自带 ffprobe，`demo` 探测到素材时长 170.0s（正常走 ffprobe 分支） |
 | 全景 4K 大文件性能 | ⚠️ 未测 | 合成素材为 960x540；预计 4K 10-bit 素材重编码耗时线性放大，可用 `--preset ultrafast --crf 23` 或后续接 NVENC |
 | concat 流复制失败回退重编码 | ⚠️ 仅代码路径 | 同参数片段通常复制成功；失败分支有 warning 与重编码命令 |

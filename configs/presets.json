@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "timezone_offset": "+08:00",
+  "timezone_note": "雪场本地时区。DJI 文件名时间无时区，按此时区补齐并在资产记录中标记 tz_source=config；如不在 +08:00 请显式修改或命令行 --tz 覆盖。",
+  "presets": {
+    "tiktok_15s": {
+      "target_duration_s": 15.0,
+      "max_clip_s": 8.0,
+      "min_clip_s": 2.5,
+      "max_clips": 3,
+      "canvas": {"width": 1080, "height": 1920, "fps": 30}
+    },
+    "tiktok_30s": {
+      "target_duration_s": 30.0,
+      "max_clip_s": 10.0,
+      "min_clip_s": 3.0,
+      "max_clips": 4,
+      "canvas": {"width": 1080, "height": 1920, "fps": 30}
+    },
+    "tiktok_60s": {
+      "target_duration_s": 60.0,
+      "max_clip_s": 12.0,
+      "min_clip_s": 3.0,
+      "max_clips": 6,
+      "canvas": {"width": 1080, "height": 1920, "fps": 30}
+    }
+  },
+  "scoring_weights": {
+    "iq": 0.30,
+    "flow": 0.25,
+    "edge": 0.20,
+    "timing": 0.15,
+    "consistency": 0.10
+  },
+  "render": {
+    "video_codec": "libx264",
+    "crf": 20,
+    "preset": "veryfast",
+    "audio_bitrate": "160k"
+  },
+  "hud": {
+    "font": "Microsoft YaHei",
+    "safe_margin_x": 84,
+    "safe_margin_top": 190,
+    "safe_margin_bottom": 430
+  }
+}
