@@ -241,8 +241,8 @@ def _resolve_clip_view(
     if not is_osv:
         return static, None
     framing = cfg.get("framing") or {}
-    fov = float(framing.get("fov", 100.0))
-    tx = float(framing.get("target_x", 0.72))
+    fov = float(framing.get("fov", 125.0))
+    tx = float(framing.get("target_x", 0.55))
     ty = float(framing.get("target_y", 0.53))
     try:
         from . import panorama

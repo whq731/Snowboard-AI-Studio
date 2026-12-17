@@ -154,7 +154,7 @@ class ResolveViewTests(unittest.TestCase):
         self.assertTrue(view["auto"])
         self.assertEqual(len(view["keys"]), 4)
         self.assertEqual(view["rider_coverage"], 1.0)
-        self.assertEqual(view["target_x"], 0.72)
+        self.assertEqual(view["target_x"], 0.55)
         self.assertIsNone(warn)
         m.assert_called_once()
         args, kwargs = m.call_args

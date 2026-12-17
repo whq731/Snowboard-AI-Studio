@@ -31,10 +31,14 @@ python -m snowboard sync --date 2026-12-15 --anchor "137@2026-12-15T12:20:49+08:
 
 # 4) 生成 30s 竖屏 EDL（tiktok_15s / tiktok_30s / tiktok_60s）
 python -m snowboard select --date 2026-12-15 --preset tiktok_30s --run-index 7
-#   · OSV 素材默认自动取景：YOLO 检测离相机最近的骑手 → 每 0.5s 一个关键帧把人物放在画面偏右
-#     （给左上 HUD 留位），EDL 里写入 view.keys；可用 --view "yaw,pitch,fov" 强制静态取景，
-#     --no-auto-frame 关闭跟踪（回退 configs/presets.json 的 default_view）
+#   · OSV 素材默认自动取景：YOLO 检测离相机最近的骑手 → 每 0.5s 一个关键帧把人物放到画面
+#     (0.55, 0.53) 接近居中、fov=125 缩放保留雪道环境（给左上紧凑 HUD 留位），EDL 写入 view.keys；
+#     可用 --view "yaw,pitch,fov" 强制静态取景，--no-auto-frame 关闭跟踪（回退 default_view）
 #   · 雪日集锦（跨趟）：加 --all-runs（每个入选项取覆盖最长的素材）
+#   · 先出关键帧确认（不渲染整片）：render 前用 frames 抽静帧 + 叠 HUD + 拼图
+python -m snowboard frames --project 2026-12-17-day-tiktok_30s
+python -m snowboard frames --project 2026-12-17-day-tiktok_30s --times 1.5,5,8.5
+#     输出 output/<date>/frames/<project>/<clip>_f<秒>s.png + sheet.png + frames.json
 
 # 5) 预览 / dry-run ffmpeg 命令 / 渲染成片（输出 output/<date>/<project>.mp4）
 python -m snowboard preview --project 2026-12-15-r07-tiktok_30s --commands

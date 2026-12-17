@@ -363,6 +363,49 @@ def _print_edl_preview(edl: dict) -> None:
         print(f"  ! {w}")
 
 
+def cmd_frames(args) -> int:
+    cfg = _cfg(args)
+    hud_cfg = cfg.get("hud") or {}
+    conn = _open_db(args.db)
+    try:
+        pid, p, edl = _resolve_project(args, conn)
+        out_dir = Path(args.out_dir) if args.out_dir else (
+            Path(args.output_root) / edl["date"] / "frames" / pid
+        )
+        times = None
+        if args.times:
+            try:
+                times = [float(x) for x in str(args.times).split(",") if x.strip() != ""]
+            except ValueError as exc:
+                raise SnowboardError(f"--times 需为逗号分隔的秒数（当前 {args.times!r}）") from exc
+        fractions = tuple(float(x) for x in str(args.fractions).split(",")) if args.fractions else (0.2, 0.5, 0.8)
+        from .frames import generate_frames
+
+        res = generate_frames(
+            edl, out_dir, conn=conn, project_dir=p.parent, source_root=args.source_root,
+            times=times, fractions=fractions, hud_enabled=not args.no_hud,
+            font=args.font or hud_cfg.get("font"), watermark=args.watermark,
+            safe_top=int(hud_cfg.get("safe_margin_top", 190)),
+            safe_x=int(hud_cfg.get("safe_margin_x", 84)),
+            safe_bottom=int(hud_cfg.get("safe_margin_bottom", 430)),
+            ffmpeg=args.ffmpeg, osv_python=args.osv_python, osv_seam=args.osv_seam,
+            osv_stabilize=args.osv_stabilize, osv_timeout=float(args.osv_timeout),
+            make_sheet=not args.no_sheet,
+        )
+        print(f"[frames] 项目 {pid}：生成 {len(res['frames'])} 张关键帧 → {res['out_dir']}")
+        for r in res["records"]:
+            v = r.get("view") or {}
+            vs = (f"tracked yaw={v.get('yaw')} pitch={v.get('pitch')} fov={v.get('fov')}"
+                  if v.get("auto") else f"static yaw={v.get('yaw')} pitch={v.get('pitch')} fov={v.get('fov')}")
+            print(f"  {Path(r['file']).name}  clip@{r['t_clip_s']:.1f}s  src@{r['t_source_s']:.2f}s  {vs}")
+        if res.get("sheet"):
+            print(f"  对照拼图：{res['sheet']}")
+        print(f"  清单：{res['manifest']}（这只是静帧确认，未渲染视频）")
+    finally:
+        conn.close()
+    return 0
+
+
 def cmd_preview(args) -> int:
     conn = _open_db(args.db)
     try:
@@ -752,6 +795,27 @@ def build_parser() -> argparse.ArgumentParser:
     cf.add_argument("--clip", help="只确认指定 clip_id（缺省全部）")
     cf.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS))
     cf.set_defaults(func=cmd_confirm)
+
+    fr = sub.add_parser("frames", help="生成关键帧确认图（带 HUD 的静帧 + 拼图，不渲染视频）")
+    fr.add_argument("--project", required=True)
+    fr.add_argument("--times", help="片段内时间（秒，逗号分隔），如 1.5,5,8.5；默认按 --fractions")
+    fr.add_argument("--fractions", default="0.2,0.5,0.8", help="按片段时长比例取帧（默认 0.2,0.5,0.8）")
+    fr.add_argument("--out-dir", help="输出目录（默认 output/<date>/frames/<project>）")
+    fr.add_argument("--no-hud", action="store_true")
+    fr.add_argument("--no-sheet", action="store_true", help="不合并对照拼图")
+    fr.add_argument("--font")
+    fr.add_argument("--watermark")
+    fr.add_argument("--ffmpeg", default="ffmpeg")
+    fr.add_argument("--osv-python", help="跑 osvcut 的解释器（默认仓库 .venv）")
+    fr.add_argument("--osv-seam", default="flow", choices=["flow", "legacy"])
+    fr.add_argument("--osv-stabilize", default="level")
+    fr.add_argument("--osv-timeout", type=float, default=600.0)
+    fr.add_argument("--source-root")
+    fr.add_argument("--db", default=str(DEFAULT_DB))
+    fr.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS))
+    fr.add_argument("--config", default=str(DEFAULT_CONFIG))
+    fr.add_argument("--output-root", default=str(DEFAULT_OUTPUT))
+    fr.set_defaults(func=cmd_frames)
 
     rc = sub.add_parser("recap", help="雪日复盘：离线模板报告 + 1080×1920 海报 PNG")
     rc.add_argument("--date", required=True)

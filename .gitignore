@@ -35,3 +35,5 @@ logs/
 models/*.pt
 models/Ultralytics/
 data/cache/
+# 关键帧确认图（可由 python -m snowboard frames 重新生成）
+output/*/frames/

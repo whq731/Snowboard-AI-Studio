@@ -29,11 +29,13 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: HUDKicker,{font},42,{label},{label},{box},{box},-1,0,0,0,100,100,2,0,3,16,0,7,0,0,0,1
-Style: HUDBadge,{font},148,{white},{white},{box},{box},-1,0,0,0,100,100,0,0,3,26,0,7,0,0,0,1
-Style: HUDMetric,{font},48,{white},{white},{box},{box},-1,0,0,0,100,100,1,0,3,16,0,7,0,0,0,1
-Style: HUDDims,{font},36,{soft},{soft},{box},{box},0,0,0,0,100,100,1,0,3,12,0,7,0,0,0,1
-Style: HUDPeak,{font},40,{white},{white},{box},{box},-1,0,0,0,100,100,1,0,3,12,0,7,0,0,0,1
+Style: HUDKicker,{font},36,{label},{label},{box},{box},-1,0,0,0,100,100,2,0,3,14,0,7,0,0,0,1
+Style: HUDBadge,{font},118,{white},{white},{box},{box},-1,0,0,0,100,100,0,0,3,22,0,7,0,0,0,1
+Style: HUDMetric,{font},44,{white},{white},{box},{box},-1,0,0,0,100,100,1,0,3,14,0,7,0,0,0,1
+Style: HUDDims,{font},30,{soft},{soft},{box},{box},0,0,0,0,100,100,1,0,3,10,0,7,0,0,0,1
+Style: HUDPeak,{font},34,{white},{white},{box},{box},-1,0,0,0,100,100,1,0,3,10,0,7,0,0,0,1
+Style: HUDGauge,{font},20,{white},{white},{box},{box},0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: HUDScale,{font},24,{soft},{soft},{box},{box},0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: HUDSub,{font},46,{white},{white},&H00120A04,&H80000000,0,0,0,0,100,100,0,0,1,3,1,2,84,84,0,1
 Style: HUDDiag,{font},46,{label},{label},&H00120A04,&H80000000,0,0,0,0,100,100,0,0,1,3,1,2,84,84,0,1
 Style: HUDNote,{font},30,{soft},{soft},&H00120A04,&H80000000,0,0,0,0,100,100,0,0,1,2,0,2,84,84,0,1
@@ -44,6 +46,34 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 BOX = "&H282C1609"  # 深海军蓝半透明 RGB(9,22,44)
+_GAUGE_BG = "&H802E1C0C"   # 半透明深蓝底 RGB(12,28,46)
+GAUGE_W = 360
+EDGE_SCALE_DEG = 90.0      # 立刃条刻度（0–90°）
+SPEED_SCALE_KMH = 60.0     # 速度条刻度（0–60 km/h）
+
+
+def _gauge(x: int, y: int, value: Optional[float], scale: float, unit: str,
+           start: str, end: str, width: int = GAUGE_W) -> list[str]:
+    """把分段聚合值画成一根横条（尺子可视化，不是实时曲线）。"""
+    if value is None:
+        return []
+    try:
+        ratio = max(0.0, min(1.0, float(value) / float(scale)))
+    except (TypeError, ValueError, ZeroDivisionError):
+        return []
+    gw = max(40, int(width))
+    w_fill = max(2, int(round(gw * ratio)))
+    bg = (f"{{\\an7\\pos({x},{y})\\p1\\1c{_GAUGE_BG}\\bord0\\shad0}}"
+          f"m 0 0 l {gw} 0 l {gw} 16 l 0 16{{\\p0}}")
+    fill = (f"{{\\an7\\pos({x},{y})\\p1\\1c{_C_ACCENT}\\bord0\\shad0}}"
+            f"m 0 0 l {w_fill} 0 l {w_fill} 16 l 0 16{{\\p0}}")
+    scale_txt = f"{scale:g}{unit}"
+    out = [
+        f"Dialogue: 0,{start},{end},HUDGauge,,0,0,0,,{bg}",
+        f"Dialogue: 0,{start},{end},HUDGauge,,0,0,0,,{fill}",
+        f"Dialogue: 0,{start},{end},HUDScale,,0,0,0,,{{\\an7\\pos({x + gw + 14},{y - 6})}}{scale_txt}",
+    ]
+    return out
 
 
 def ass_time(seconds: float) -> str:
@@ -74,6 +104,22 @@ def _dialogue(style: str, start: str, end: str, text: str, tags: str = "", *, ra
     body_text = text if raw else ass_escape(text)
     body = f"{{{tags}}}{body_text}" if tags else body_text
     return f"Dialogue: 0,{start},{end},{style},,0,0,0,,{body}"
+
+
+def _differs(a, b, tol: float = 0.05) -> bool:
+    """a 有值且与 b 不同（b 缺失也算不同）→ 用于决定是否显示「整趟峰值」行。"""
+    if a is None:
+        return False
+    try:
+        fa = float(a)
+    except (TypeError, ValueError):
+        return False
+    if b is None:
+        return True
+    try:
+        return abs(fa - float(b)) > tol
+    except (TypeError, ValueError):
+        return True
 
 
 def _styled(label: str, value: str) -> str:
@@ -115,6 +161,7 @@ def build_hud_ass(
     ]
     x = safe_margin_x
     y = safe_margin_top
+    gw = max(60, int(round(w * 0.333)))  # 刻度条宽度随画布宽度缩放（1080 → 360）
 
     # 顶部 kicker
     parts = [p for p in (date, f"第{run_index}趟" if run_index else None,
@@ -122,58 +169,74 @@ def build_hud_ass(
     if parts:
         out.append(_dialogue("HUDKicker", start, end, " · ".join(parts),
                              tags=f"\\an7\\pos({x},{y})\\fad(250,150)"))
-        y += 78
+        y += 64
 
     # IQ 徽章
     iq = _fmt(hud.get("iq"), ".0f")
     if iq is not None:
         out.append(_dialogue("HUDBadge", start, end, f"IQ {iq}",
                              tags=f"\\an7\\pos({x},{y})\\fad(250,150)"))
-        y += 205
+        y += 172
 
-    # 指标卡
-    edge = _fmt(hud.get("max_edge_angle_deg"), ".1f")
-    speed = _fmt(hud.get("max_speed_kmh"), ".1f")
+    # 指标卡（立刃 / 速度带横条刻度：分段峰值，非实时曲线）
+    edge_val = hud.get("max_edge_angle_deg")
+    speed_val = hud.get("max_speed_kmh")
+    edge = _fmt(edge_val, ".1f")
+    speed = _fmt(speed_val, ".1f")
     turns = hud.get("turn_count")
     tempo = _fmt(hud.get("tempo_turns_per_min"), ".1f")
     if edge is not None:
         out.append(_dialogue("HUDMetric", start, end, _styled(f"{scope}最大立刃", f"{edge}°"),
                              tags=f"\\an7\\pos({x},{y})\\fad(280,150)", raw=True))
-        y += 106
+        y += 74
+        out += _gauge(x, y, edge_val, EDGE_SCALE_DEG, "°", start, end, width=gw)
+        y += 46
     if speed is not None:
         out.append(_dialogue("HUDMetric", start, end, _styled(f"{scope}最高速度", f"{speed} km/h"),
                              tags=f"\\an7\\pos({x},{y})\\fad(310,150)", raw=True))
-        y += 106
+        y += 74
+        out += _gauge(x, y, speed_val, SPEED_SCALE_KMH, " km/h", start, end, width=gw)
+        y += 46
     if turns is not None:
         text = _styled(f"{scope}弯数", f"{turns} 弯")
         if tempo is not None and float(hud.get("tempo_turns_per_min") or 0) > 0:
             text += f"{{\\c{_C_WHITE}&}} · 节奏 {ass_escape(tempo)} 弯/分"
         out.append(_dialogue("HUDMetric", start, end, text,
                              tags=f"\\an7\\pos({x},{y})\\fad(340,150)", raw=True))
-        y += 106
+        y += 64
 
+    # 四维拆两行，收窄 HUD 宽度，避免压住居中的人物
     dims = hud.get("iq_dimensions") or {}
-    dim_bits = []
+    dim_rows: list[str] = []
+    cur: list[str] = []
     for key, label in (("timing", "时机"), ("pressure", "施压"), ("flow", "流畅"), ("consistency", "一致")):
         v = _fmt(dims.get(key), ".1f")
         if v is not None:
-            dim_bits.append(f"{label} {v}")
-    if dim_bits:
-        out.append(_dialogue("HUDDims", start, end, " · ".join(dim_bits),
-                             tags=f"\\an7\\pos({x},{y})\\fad(370,150)"))
-        y += 74
+            cur.append(f"{label} {v}")
+            if len(cur) == 2:
+                dim_rows.append(" · ".join(cur))
+                cur = []
+    if cur:
+        dim_rows.append(" · ".join(cur))
+    if dim_rows:
+        for i, row in enumerate(dim_rows):
+            out.append(_dialogue("HUDDims", start, end, row,
+                                 tags=f"\\an7\\pos({x},{y})\\fad({370 + i * 30},150)"))
+            y += 44
+        y += 6
 
-    # 整趟峰值（与分段统计区分标签）
+    # 整趟峰值（与分段统计区分标签）；与分段峰值相同时不重复占位
     peak_bits = []
-    run_edge = _fmt(hud.get("run_max_edge_angle_deg"), ".1f")
-    run_speed = _fmt(hud.get("run_max_speed_kmh"), ".1f")
-    if run_edge is not None:
-        peak_bits.append(f"立刃 {run_edge}°")
-    if run_speed is not None:
-        peak_bits.append(f"速度 {run_speed} km/h")
+    run_edge_v = hud.get("run_max_edge_angle_deg")
+    run_speed_v = hud.get("run_max_speed_kmh")
+    if _differs(run_edge_v, edge_val, 0.05):
+        peak_bits.append(f"立刃 {run_edge_v}°")
+    if _differs(run_speed_v, speed_val, 0.05):
+        peak_bits.append(f"速度 {run_speed_v} km/h")
     if peak_bits:
         out.append(_dialogue("HUDPeak", start, end, _styled("整趟峰值", " · ".join(peak_bits)),
                              tags=f"\\an7\\pos({x},{y})\\fad(400,150)", raw=True))
+        y += 50
 
     # 底部字幕：诊断优先，其次亮点文案
     sub_text = None
@@ -226,12 +289,12 @@ def build_card_ass(
 
     if kind == "opening":
         out.append(_dialogue("HUDKicker", start, end, "SNOWBOARD AI STUDIO",
-                             tags=f"\\an5\\pos({cx},{int(h * 0.30)})\\fad(300,150)"))
+                             tags=f"\\an5\\pos({cx},{int(h * 0.30)})\\fs42\\fad(300,150)"))
         out.append(_dialogue("HUDBadge", start, end, "雪日高光",
-                             tags=f"\\an5\\pos({cx},{int(h * 0.38)})\\fad(300,150)"))
+                             tags=f"\\an5\\pos({cx},{int(h * 0.38)})\\fs148\\fad(300,150)"))
         line2 = f"{date} · 雪日精选" if edl.get("day_mode") else f"{date} · 第{run.get('run_index')}趟"
         out.append(_dialogue("HUDMetric", start, end, line2,
-                             tags=f"\\an5\\pos({cx},{int(h * 0.52)})\\fad(350,150)"))
+                             tags=f"\\an5\\pos({cx},{int(h * 0.52)})\\fs48\\fad(350,150)"))
         total = 0.0
         for c in clips:
             total += (float(c["source_out_s"]) - float(c["source_in_s"])) / float(c.get("playback_rate") or 1.0)
@@ -239,12 +302,12 @@ def build_card_ass(
         if run.get("iq") is not None:
             bits.append(f"IQ {run['iq']}")
         out.append(_dialogue("HUDPeak", start, end, " · ".join(bits),
-                             tags=f"\\an5\\pos({cx},{int(h * 0.58)})\\fad(400,150)"))
+                             tags=f"\\an5\\pos({cx},{int(h * 0.58)})\\fs40\\fad(400,150)"))
     else:
         out.append(_dialogue("HUDKicker", start, end, "雪日数据卡",
-                             tags=f"\\an5\\pos({cx},{int(h * 0.22)})\\fad(300,150)"))
+                             tags=f"\\an5\\pos({cx},{int(h * 0.22)})\\fs42\\fad(300,150)"))
         out.append(_dialogue("HUDBadge", start, end, date,
-                             tags=f"\\an5\\pos({cx},{int(h * 0.28)})\\fad(300,150)"))
+                             tags=f"\\an5\\pos({cx},{int(h * 0.28)})\\fs148\\fad(300,150)"))
         total = 0.0
         for c in clips:
             total += (float(c["source_out_s"]) - float(c["source_in_s"])) / float(c.get("playback_rate") or 1.0)
@@ -277,7 +340,7 @@ def build_card_ass(
             if "None" in text or text.endswith("  "):
                 continue
             out.append(_dialogue("HUDMetric", start, end, text,
-                                 tags=f"\\an5\\pos({cx},{yy})\\fad({320 + i * 40},150)"))
+                                 tags=f"\\an5\\pos({cx},{yy})\\fs48\\fad({320 + i * 40},150)"))
             yy += 108
         out.append(_dialogue("HUDNote", start, end, "数据来自 Heygo 原始分段统计（非剪辑片段实测）",
                              tags=f"\\an2\\pos({cx},{h - 300})\\fad(400,150)"))

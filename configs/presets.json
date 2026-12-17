@@ -69,13 +69,13 @@
     "safe_margin_bottom": 430
   },
   "framing": {
-    "fov": 100.0,
-    "target_x": 0.72,
+    "fov": 125.0,
+    "target_x": 0.55,
     "target_y": 0.53,
     "sample_dt": 0.5,
     "smooth": 3,
     "min_area_frac": 0.01,
-    "note": "OSV 自动取景（tools/auto_frame.py）：YOLO 检测最近人物作为骑手，把骑手放到画面 (target_x, target_y)（偏右给左上 HUD 留位），fov 为竖屏水平视场角；sample_dt 为采样间隔秒。"
+    "note": "OSV 自动取景（tools/auto_frame.py）：YOLO 检测最近人物作为骑手，把骑手放到画面 (target_x, target_y)（0.55/0.53 = 接近居中、略偏右给左上紧凑 HUD 留位），fov=125 缩放画面保留雪道环境；sample_dt 为采样间隔秒。"
   },
   "default_view": {
     "yaw": 0.0,

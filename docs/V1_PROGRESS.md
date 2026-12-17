@@ -240,3 +240,30 @@ python -m unittest discover -s tests -p "test_*.py"
 **更正**：§9 写的「渲染总耗时 2m33s」不准确；本次实测 osvcut flow 接缝在 RTX 4060 Ti 上 1080×1920@30 约 1.2 s/帧（fps=30 时步进 2 → 25fps 输出），10s 片段约 5 分钟，3 段 + 卡片 + 拼接合计 **14m42s**（`out/osv_eval/render_1217_v3.log`）。
 
 **依赖提醒**：自动取景和 osvcut 都在仓库 `.venv` 下跑（torch cu128、opencv、numpy、`ultralytics`）；`.venv` 缺失时 `auto_view` 失败会回退静态取景并提示。`models/*.pt` 不入库（`.gitignore`）。
+
+---
+
+## 11. 取景居中 + 画面缩放 + 关键帧确认 + 立刃刻度条（2026-12-17 晚二轮）
+
+**需求**：① 先取 Heygo 滑行最好的几段 → 匹配视频 → 对齐时间与数据；② 尽量实时展示立刃等数据；③ OSV 人物居中、画面缩放（不要全是人）；④ 先出关键帧确认，不剪完整视频。
+
+**选片（Heygo 全网最好 vs 有素材覆盖）**：
+- 2026-12-17 15 趟 39 段里评分最高的几段**当时都没在录**：r15s2 0.926(IQ108) / r05s2 0.922(IQ109) / r14s2 0.868(IQ110) / r06s2 0.862(IQ107) / r11s2 0.861(IQ111) / r07s3 0.841(IQ110)
+- 有素材覆盖的分段（`sync` 映射，LRF 代理已过滤）：r09s2 0.779 IQ115 覆盖99s ｜ r03s2 0.775 IQ104 覆盖122s ｜ r02s2 0.476 IQ97 覆盖81s ｜ 部分覆盖 r02s1 0.300 IQ77 / r03s1 0.183 IQ83 / r09s1 0.099 IQ76
+- 结论：当前入选的 3 段（r9s2 / r3s2 / r2s2）就是**有视频覆盖里最好的 3 段**，无需换段；未校准（delta=0，uncalibrated）
+
+**实时数据说明（不可伪造）**：Heygo 原始 JSON 只有分段聚合（iq/max_edge_angle_deg/max_speed_kmh/turn_count/tempo/avg_radius_m/iq_dimensions/diagnosis/technique/turn_shape），**没有逐弯时间戳、连续刃角或速度曲线**。按 DESIGN §8.2 不提供伪实时曲线；改为在 HUD 里给「本段最大立刃 / 本段最高速度」加**刻度条**（0–90°、0–60 km/h，按分段峰值填充），并保留「数据来自 Heygo 原分段统计（非剪辑片段实测）」脚注。真正逐秒立刃需要 P2 实测遥测或经标注验证的视觉估算，当前数据源做不到。
+
+**取景调整**：`configs/presets.json → framing`：`target_x 0.72 → 0.55`（接近居中、略偏右）、`target_y 0.53`、`fov 100 → 125`（竖屏垂直约 147°，画面明显缩放、保留雪道/山景）；骑手仍由 YOLO 自动跟踪（检出率 1.0）。`edl.py` / `panorama.auto_view` / `tools/auto_frame.py` 的默认值同步更新。
+
+**HUD 紧凑版（`snowboard/hud.py`）**：
+- 字号：Kicker 42→36、Badge 148→118、Metric 48→44、Dims 36→30、Peak 40→34；四维拆两行，HUD 宽度显著收窄，不压住居中人物
+- 新增 `HUDGauge` / `HUDScale`：立刃、速度各一根横向刻度条（背景 + 冰蓝填充 + 右侧刻度文字），宽度随画布宽度缩放（1080 → 360px）
+- 整趟峰值与分段峰值相同（±0.05）时不再重复显示该行，进一步让出画面
+- 片头/片尾数据卡用内联 `\fs` 保持原字号
+
+**关键帧确认命令（不渲染整片）**：`python -m snowboard frames --project 2026-12-17-day-tiktok_30s [--times 1.5,5,8.5] [--fractions 0.2,0.5,0.8]`
+- `snowboard/frames.py`：OSV 素材每帧调 osvcut 渲染 0.06s（取首帧，带 view keys 插值 `view_at`，与 osvcut `interp_kf` 同规则）；MP4 素材 ffmpeg 抽帧；HUD 用 `setpts=PTS+τ/TB → subtitles → setpts=PTS-τ/TB` 叠到片段内时间 τ；PIL 拼对照图 + `frames.json`
+- 本次卡片：9 张（3 段 × 2/5/8s），输出 `output/2026-12-17/frames/2026-12-17-day-tiktok_30s/`：`2026-12-17-r09-s01_f{2.0,5.0,8.0}s.png`、`r03-s01_*`、`r02-s01_*`、`sheet.png`、`frames.json`；耗时 1m22s
+
+**测试**：195 条全过（新增 `tests/test_v1_frames.py` 9 条：view_at 缓动/最短弧、刻度条像素宽度与刻度文字、整趟峰值去重、generate_frames 真实 ffmpeg 抽帧/慢放源时间映射/越界拒绝）。
