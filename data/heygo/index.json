@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "source": "Heygo MCP get_day / get_run (archived)",
+  "days": [
+    {
+      "date": "2026-12-15",
+      "run_count": 17,
+      "day_best_iq": 117,
+      "detail_runs": 6
+    },
+    {
+      "date": "2026-12-13",
+      "run_count": 19,
+      "day_best_iq": 103,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-12-11",
+      "run_count": 11,
+      "day_best_iq": 106,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-12-10",
+      "run_count": 14,
+      "day_best_iq": 109,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-12-06",
+      "run_count": 17,
+      "day_best_iq": 108,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-12-04",
+      "run_count": 12,
+      "day_best_iq": 109,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-12-03",
+      "run_count": 12,
+      "day_best_iq": 104,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-12-01",
+      "run_count": 9,
+      "day_best_iq": 103,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-11-30",
+      "run_count": 13,
+      "day_best_iq": 98,
+      "detail_runs": 0
+    },
+    {
+      "date": "2026-11-29",
+      "run_count": 8,
+      "day_best_iq": 108,
+      "detail_runs": 0
+    }
+  ],
+  "totals": {
+    "days": 10,
+    "runs": 132
+  }
+}

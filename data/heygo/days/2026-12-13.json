@@ -1,0 +1,540 @@
+{
+ "date": "2026-12-13",
+ "ski_days": [
+  "2026-12-15",
+  "2026-12-13",
+  "2026-12-11",
+  "2026-12-10",
+  "2026-12-06",
+  "2026-12-04",
+  "2026-12-03",
+  "2026-12-01",
+  "2026-11-30",
+  "2026-11-29"
+ ],
+ "earliest_readable_date": "2026-11-29",
+ "history_truncated": false,
+ "run_count": 19,
+ "runs": [
+  {
+   "run_id": "317ed9e5-927a-5d64-7dce-66e88d5e85a1",
+   "status": "settled",
+   "start_time": "2026-12-13T11:55:35+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 149.96,
+   "max_speed_kmh": 35.1,
+   "max_edge_angle_deg": 33.2,
+   "tempo": {
+    "value": 23,
+    "unit": "turns/min"
+   },
+   "turn_count": 54,
+   "avg_radius_m": 7.13,
+   "distance_m": 959.45,
+   "vertical_drop_m": 153.67,
+   "iq": 94,
+   "iq_dimensions": {
+    "timing": 101.2,
+    "pressure": 83.3,
+    "flow": 89.2,
+    "consistency": 86.9
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "099e0983-b7ca-d5fa-ceb3-d7e95dfd0e6c",
+   "status": "settled",
+   "start_time": "2026-12-13T12:04:07+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 162.36,
+   "max_speed_kmh": 35.0,
+   "max_edge_angle_deg": 37.4,
+   "tempo": {
+    "value": 26,
+    "unit": "turns/min"
+   },
+   "turn_count": 62,
+   "avg_radius_m": 6.11,
+   "distance_m": 934.47,
+   "vertical_drop_m": 153.0,
+   "iq": 97,
+   "iq_dimensions": {
+    "timing": 111.0,
+    "pressure": 96.4,
+    "flow": 107.3,
+    "consistency": 96.6
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "d3039910-7668-fa55-bbbc-2fc83e859772",
+   "status": "settled",
+   "start_time": "2026-12-13T12:13:50+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 133.52,
+   "max_speed_kmh": 33.1,
+   "max_edge_angle_deg": 48.3,
+   "tempo": {
+    "value": 25,
+    "unit": "turns/min"
+   },
+   "turn_count": 52,
+   "avg_radius_m": 6.7,
+   "distance_m": 934.73,
+   "vertical_drop_m": 151.82,
+   "iq": 102,
+   "iq_dimensions": {
+    "timing": 106.1,
+    "pressure": 92.9,
+    "flow": 108.4,
+    "consistency": 92.1
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "7973c070-ff2c-5fd9-322f-4ce33a5a104c",
+   "status": "settled",
+   "start_time": "2026-12-13T12:23:01+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 155.44,
+   "max_speed_kmh": 36.6,
+   "max_edge_angle_deg": 39.0,
+   "tempo": {
+    "value": 25,
+    "unit": "turns/min"
+   },
+   "turn_count": 45,
+   "avg_radius_m": 7.17,
+   "distance_m": 756.48,
+   "vertical_drop_m": 134.02,
+   "iq": 100,
+   "iq_dimensions": {
+    "timing": 98.6,
+    "pressure": 82.5,
+    "flow": 89.3,
+    "consistency": 84.7
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "633bd81b-4d65-bbd4-971c-1943ea24cc58",
+   "status": "settled",
+   "start_time": "2026-12-13T12:34:12+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 299.92,
+   "max_speed_kmh": 37.0,
+   "max_edge_angle_deg": 37.1,
+   "tempo": {
+    "value": 17,
+    "unit": "turns/min"
+   },
+   "turn_count": 38,
+   "avg_radius_m": 8.25,
+   "distance_m": 574.21,
+   "vertical_drop_m": 148.62,
+   "iq": 97,
+   "iq_dimensions": {
+    "timing": 102.9,
+    "pressure": 85.8,
+    "flow": 107.6,
+    "consistency": 88.9
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "483beab0-e2d6-f4a4-8298-1647f58b8ba7",
+   "status": "settled",
+   "start_time": "2026-12-13T12:46:01+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 331.64,
+   "max_speed_kmh": 37.0,
+   "max_edge_angle_deg": 35.5,
+   "tempo": {
+    "value": 21,
+    "unit": "turns/min"
+   },
+   "turn_count": 56,
+   "avg_radius_m": 5.59,
+   "distance_m": 939.69,
+   "vertical_drop_m": 151.32,
+   "iq": 89,
+   "iq_dimensions": {
+    "timing": 86.1,
+    "pressure": 77.9,
+    "flow": 76.2,
+    "consistency": 77.6
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "0d4cd7a1-5202-6d32-bfed-fc03f6efd31a",
+   "status": "settled",
+   "start_time": "2026-12-13T12:57:56+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 143.12,
+   "max_speed_kmh": 42.2,
+   "max_edge_angle_deg": 37.8,
+   "tempo": {
+    "value": 20,
+    "unit": "turns/min"
+   },
+   "turn_count": 49,
+   "avg_radius_m": 8.03,
+   "distance_m": 583.63,
+   "vertical_drop_m": 151.06,
+   "iq": 91,
+   "iq_dimensions": {
+    "timing": 96.2,
+    "pressure": 83.8,
+    "flow": 96.7,
+    "consistency": 86.6
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "be6eaaae-69f8-f9d6-5706-9368a531db57",
+   "status": "settled",
+   "start_time": "2026-12-13T13:07:21+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 147.48,
+   "max_speed_kmh": 43.9,
+   "max_edge_angle_deg": 36.6,
+   "tempo": {
+    "value": 25,
+    "unit": "turns/min"
+   },
+   "turn_count": 58,
+   "avg_radius_m": 6.83,
+   "distance_m": 917.85,
+   "vertical_drop_m": 150.75,
+   "iq": 89,
+   "iq_dimensions": {
+    "timing": 95.4,
+    "pressure": 81.4,
+    "flow": 90.3,
+    "consistency": 83.6
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "82151333-bc73-674c-ed9a-0e18b6ee4d48",
+   "status": "settled",
+   "start_time": "2026-12-13T13:17:18+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 186.6,
+   "max_speed_kmh": 41.5,
+   "max_edge_angle_deg": 33.7,
+   "tempo": {
+    "value": 14,
+    "unit": "turns/min"
+   },
+   "turn_count": 33,
+   "avg_radius_m": 8.79,
+   "distance_m": 543.05,
+   "vertical_drop_m": 140.55,
+   "iq": 97,
+   "iq_dimensions": {
+    "timing": 102.3,
+    "pressure": 86.1,
+    "flow": 108.3,
+    "consistency": 90.2
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "ab88d075-e620-075e-d995-c68c24835259",
+   "status": "settled",
+   "start_time": "2026-12-13T13:27:32+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 195.92,
+   "max_speed_kmh": 40.2,
+   "max_edge_angle_deg": 41.6,
+   "tempo": {
+    "value": 15,
+    "unit": "turns/min"
+   },
+   "turn_count": 45,
+   "avg_radius_m": 6.99,
+   "distance_m": 585.55,
+   "vertical_drop_m": 151.55,
+   "iq": 91,
+   "iq_dimensions": {
+    "timing": 97.8,
+    "pressure": 82.8,
+    "flow": 90.6,
+    "consistency": 86.7
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "e0f16b95-f326-e2e8-2616-43d6d4ee5c23",
+   "status": "settled",
+   "start_time": "2026-12-13T13:58:43+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 167.32,
+   "max_speed_kmh": 36.3,
+   "max_edge_angle_deg": 37.9,
+   "tempo": {
+    "value": 20,
+    "unit": "turns/min"
+   },
+   "turn_count": 53,
+   "avg_radius_m": 7.66,
+   "distance_m": 934.61,
+   "vertical_drop_m": 151.21,
+   "iq": 97,
+   "iq_dimensions": {
+    "timing": 98.0,
+    "pressure": 86.7,
+    "flow": 109.0,
+    "consistency": 89.1
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "16e9881b-1747-1d02-a4e0-fd6ae055454d",
+   "status": "settled",
+   "start_time": "2026-12-13T14:12:02+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 141.52,
+   "max_speed_kmh": 36.1,
+   "max_edge_angle_deg": 31.1,
+   "tempo": {
+    "value": 21,
+    "unit": "turns/min"
+   },
+   "turn_count": 38,
+   "avg_radius_m": 6.18,
+   "distance_m": 750.7,
+   "vertical_drop_m": 131.38,
+   "iq": 84,
+   "iq_dimensions": {
+    "timing": 84.7,
+    "pressure": 78.1,
+    "flow": 89.7,
+    "consistency": 79.9
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "1a8d52ee-aa29-f6c8-514f-5ee52dfb4411",
+   "status": "settled",
+   "start_time": "2026-12-13T14:22:44+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 128.56,
+   "max_speed_kmh": 43.4,
+   "max_edge_angle_deg": 42.7,
+   "tempo": {
+    "value": 19,
+    "unit": "turns/min"
+   },
+   "turn_count": 41,
+   "avg_radius_m": 7.14,
+   "distance_m": 578.95,
+   "vertical_drop_m": 149.84,
+   "iq": 103,
+   "iq_dimensions": {
+    "timing": 106.7,
+    "pressure": 88.4,
+    "flow": 109.4,
+    "consistency": 92.4
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "0b19df9b-f76c-0b19-3f9a-a2ee7750d790",
+   "status": "settled",
+   "start_time": "2026-12-13T14:30:44+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 151.04,
+   "max_speed_kmh": 42.0,
+   "max_edge_angle_deg": 43.3,
+   "tempo": {
+    "value": 22,
+    "unit": "turns/min"
+   },
+   "turn_count": 37,
+   "avg_radius_m": 8.56,
+   "distance_m": 968.26,
+   "vertical_drop_m": 151.08,
+   "iq": 89,
+   "iq_dimensions": {
+    "timing": 94.2,
+    "pressure": 78.3,
+    "flow": 97.5,
+    "consistency": 83.3
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "67f47236-e275-3f69-10ed-c882a075ce6d",
+   "status": "settled",
+   "start_time": "2026-12-13T14:43:45+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 114.76,
+   "max_speed_kmh": 35.9,
+   "max_edge_angle_deg": 36.0,
+   "tempo": {
+    "value": 28,
+    "unit": "turns/min"
+   },
+   "turn_count": 47,
+   "avg_radius_m": 6.12,
+   "distance_m": 754.32,
+   "vertical_drop_m": 132.24,
+   "iq": 102,
+   "iq_dimensions": {
+    "timing": 102.1,
+    "pressure": 96.2,
+    "flow": 119.0,
+    "consistency": 92.9
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "b10f372b-54dc-1b13-d882-fcdf60cbe27b",
+   "status": "settled",
+   "start_time": "2026-12-13T14:53:04+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 98.32,
+   "max_speed_kmh": 35.3,
+   "max_edge_angle_deg": 33.9,
+   "tempo": {
+    "value": 26,
+    "unit": "turns/min"
+   },
+   "turn_count": 42,
+   "avg_radius_m": 5.6,
+   "distance_m": 860.1,
+   "vertical_drop_m": 141.57,
+   "iq": 94,
+   "iq_dimensions": {
+    "timing": 98.2,
+    "pressure": 81.6,
+    "flow": 111.8,
+    "consistency": 89.1
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "745e9ac2-2d35-6bb1-5668-26d964bb2e59",
+   "status": "settled",
+   "start_time": "2026-12-13T15:04:24+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 123.96,
+   "max_speed_kmh": 36.1,
+   "max_edge_angle_deg": 39.3,
+   "tempo": {
+    "value": 22,
+    "unit": "turns/min"
+   },
+   "turn_count": 42,
+   "avg_radius_m": 6.86,
+   "distance_m": 748.9,
+   "vertical_drop_m": 131.97,
+   "iq": 91,
+   "iq_dimensions": {
+    "timing": 100.1,
+    "pressure": 83.3,
+    "flow": 104.6,
+    "consistency": 90.6
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "cac7cc8b-7855-1151-f456-0c8e00ad18dc",
+   "status": "settled",
+   "start_time": "2026-12-13T15:14:57+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 182.92,
+   "max_speed_kmh": 29.7,
+   "max_edge_angle_deg": 39.8,
+   "tempo": {
+    "value": 15,
+    "unit": "turns/min"
+   },
+   "turn_count": 36,
+   "avg_radius_m": 7.43,
+   "distance_m": 855.13,
+   "vertical_drop_m": 139.86,
+   "iq": 91,
+   "iq_dimensions": {
+    "timing": 82.0,
+    "pressure": 72.7,
+    "flow": 86.1,
+    "consistency": 72.3
+   },
+   "score_version": "unknown"
+  },
+  {
+   "run_id": "e9bd6237-e828-09dc-c22a-94dfe0008c30",
+   "status": "settled",
+   "start_time": "2026-12-13T15:25:50+08:00",
+   "timezone": "Asia/Shanghai",
+   "duration_s": 131.96,
+   "max_speed_kmh": 31.4,
+   "max_edge_angle_deg": 37.6,
+   "tempo": {
+    "value": 20,
+    "unit": "turns/min"
+   },
+   "turn_count": 45,
+   "avg_radius_m": 7.59,
+   "distance_m": 1197.54,
+   "vertical_drop_m": 159.42,
+   "iq": 102,
+   "iq_dimensions": {
+    "timing": 105.0,
+    "pressure": 90.9,
+    "flow": 112.7,
+    "consistency": 93.2
+   },
+   "score_version": "unknown"
+  }
+ ],
+ "day_report": {
+  "status": "generated",
+  "language": "zh",
+  "short_summary": "19 趟滑下来，中间几趟掉了节奏，最后几趟又把它找回来了，这份坚持值得记住。",
+  "highlights": [
+   "第 11 趟第 3 段连着几个弯速度没忽快忽慢，速度相似度 92%、立刃相似度 85%。"
+  ],
+  "iq_distribution": [
+   {
+    "min_iq": 100,
+    "max_iq": 109,
+    "runs": 5,
+    "share": 0.26
+   },
+   {
+    "min_iq": 90,
+    "max_iq": 99,
+    "runs": 10,
+    "share": 0.53
+   },
+   {
+    "min_iq": 80,
+    "max_iq": 89,
+    "runs": 4,
+    "share": 0.21
+   }
+  ],
+  "day_best_iq": 103,
+  "conclusion": "19 趟滑下来，中间几趟掉了节奏，最后几趟又把它找回来了，这份坚持值得记住。",
+  "next_try": "换刃时前腿先弯，重心压前脚带板头入弯，板尾就不甩。"
+ },
+ "next_cursor": null,
+ "notes": [
+  "雪日按整次滑雪开始那天的本地日期算，跨零点的滑行和 App 一致。",
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。"
+ ],
+ "archive": {
+  "source": "Heygo MCP get_day",
+  "fetched_at": "2026-12-17"
+ }
+}

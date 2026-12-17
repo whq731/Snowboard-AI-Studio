@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snowboard-studio"
+version = "0.1.0"
+description = "Snowboard AI Studio - deterministic Osmo 360 x Heygo ski telemetry edit pipeline"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "whq731" }]
+# 运行时零第三方依赖：仅使用 Python 标准库 + 外部命令行工具（ffmpeg / 可选 exiftool、ffprobe）
+dependencies = []
+
+[project.scripts]
+snowboard-studio = "snowboard_studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

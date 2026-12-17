@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Build / local outputs
+build/
+dist/
+out/
+*.tmp
+*.tmp.mp4
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local personal video assets (never commit raw footage)
+*.OSV
+*.osv
+raw_media/
+media/
