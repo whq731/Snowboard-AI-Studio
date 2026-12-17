@@ -1,0 +1,224 @@
+{
+ "date": "2026-12-17",
+ "run": {
+  "run_id": "84b02dcc-b3a6-1aba-0341-2ca15aa460e5",
+  "status": "settled",
+  "start_time": "2026-12-17T12:22:27+08:00",
+  "timezone": "Asia/Shanghai",
+  "duration_s": 160.92,
+  "max_speed_kmh": 38.9,
+  "max_edge_angle_deg": 46,
+  "tempo": {
+   "value": 20,
+   "unit": "turns/min"
+  },
+  "turn_count": 34,
+  "avg_radius_m": 13.4,
+  "distance_m": 937.51,
+  "vertical_drop_m": 148.18,
+  "iq": 105,
+  "iq_dimensions": {
+   "timing": 118.2,
+   "pressure": 99.3,
+   "flow": 120.6,
+   "consistency": 99.7
+  },
+  "score_version": "unknown"
+ },
+ "segments": [
+  {
+   "index": 0,
+   "start_time": "2026-12-17T12:22:27+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 6,
+   "max_speed_kmh": 23.5,
+   "max_edge_angle_deg": 20.8,
+   "vertical_drop_m": 15.02,
+   "tempo": {
+    "value": 13.76,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 8.606788106959705,
+   "iq": 76,
+   "iq_dimensions": {
+    "timing": 75.3,
+    "pressure": 70.3,
+    "flow": 94.4,
+    "consistency": 73.7
+   },
+   "diagnosis": {
+    "issue_id": "issue_lacking_early_edge_change",
+    "title": "板子都冲下去了才想起换刃",
+    "affected_turns": 4,
+    "total_turns": 6,
+    "affected_ratio": 0.67,
+    "edge_bias": {
+     "label": "前刃更多",
+     "value": "toe_more"
+    },
+    "cause": "视线没先转向下一滑向的目标",
+    "next_try": "出弯时向上「飘」一下，然后落到新刃上",
+    "courses": [
+     {
+      "id": "trick_early_edge_change",
+      "name": "更早立刃",
+      "kind": "trick",
+      "language": "zh"
+     },
+     {
+      "id": "trick_garland",
+      "name": "入刃训练",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "skipped",
+    "skip_reason": "no_praisable_metric"
+   }
+  },
+  {
+   "index": 1,
+   "start_time": "2026-12-17T12:23:54+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 13,
+   "max_speed_kmh": 38.9,
+   "max_edge_angle_deg": 45.9,
+   "vertical_drop_m": 100.75,
+   "tempo": {
+    "value": 21.13,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 11.878095509495843,
+   "iq": 105,
+   "iq_dimensions": {
+    "timing": 118.2,
+    "pressure": 99.3,
+    "flow": 120.6,
+    "consistency": 99.7
+   },
+   "diagnosis": {
+    "issue_id": "issue_kicking_back_foot",
+    "title": "板尾甩出去了，板头没先进弯",
+    "affected_turns": 4,
+    "total_turns": 13,
+    "affected_ratio": 0.31,
+    "edge_bias": {
+     "label": "前刃更多",
+     "value": "toe_more"
+    },
+    "cause": "入弯不会用前脚踝膝胯先拧着把板头带出去，入弯只能拿后脚把板尾横扫开",
+    "next_try": "感受前脚「画」出弯的开头，后脚只是跟",
+    "courses": [
+     {
+      "id": "trick_front_foot_entry",
+      "name": "前脚入弯",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "板刃顺着弯一点点立起来，这一段滑完心里挺满足",
+    "why_good": "这一段最稳的那几个弯里，膝和髋顺着弧线把刃压出来，脚底一直抓住雪面，立刃保持有起色。",
+    "next_run": "先从走刃大弯开始，脚底抓住雪，让板刃带着自己转弯"
+   }
+  },
+  {
+   "index": 2,
+   "start_time": "2026-12-17T12:24:31+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 8,
+   "max_speed_kmh": 37.8,
+   "max_edge_angle_deg": 46,
+   "vertical_drop_m": 100.75,
+   "tempo": {
+    "value": 24.64,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 17.208289535091755,
+   "iq": 102,
+   "iq_dimensions": {
+    "timing": 115.2,
+    "pressure": 95.7,
+    "flow": 113.8,
+    "consistency": 97.5
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "弯里立刃稳了一些，这一段滑完心里特别踏实",
+    "why_good": "这一段最稳的那几个弯，板刃一路抓雪不松，脚底始终跟着弧线走，说明立刃保持有了起色。",
+    "next_run": "试着走刃大弯，入弯让踝膝一起倾倒，脚底一路顺着板刃走弧线"
+   }
+  },
+  {
+   "index": 3,
+   "start_time": "2026-12-17T12:24:51+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 7,
+   "max_speed_kmh": 33.7,
+   "max_edge_angle_deg": 42.8,
+   "vertical_drop_m": 100.75,
+   "tempo": {
+    "value": 23.54,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 16.004607048924573,
+   "iq": 103,
+   "iq_dimensions": {
+    "timing": 114.1,
+    "pressure": 94,
+    "flow": 108.1,
+    "consistency": 97.2
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "这一段弯与弯之间衔接顺了一些，滑完心里挺轻松",
+    "why_good": "这一段最稳的那几个弯，入弯和出弯的间隔差不多，说明你在用刃控节奏，转弯节奏有了起色。",
+    "next_run": "试着做入刃训练，前脚轻踩再收回，板头滑起后慢慢加刃角"
+   }
+  }
+ ],
+ "report": {
+  "status": "generated",
+  "language": "zh",
+  "conclusion": "第 3 段这一下把板子立得很深，看着真带劲。",
+  "headline": "起弯时后脚先扫出去一下，整趟的弯还是接住了",
+  "memory_headline": "雪面上，踩出几朵小弯花",
+  "next_focus": [
+   {
+    "name": "前脚入弯",
+    "summary": "换刃时前腿先弯曲，把重心给前脚，带着板头入弯。"
+   }
+  ],
+  "detailed_summary": "换刃刚起手，后脚先把板尾带出去，板头慢半拍才跟上方向；不过整趟的弯还是一个接一个连下来了。",
+  "deep_dive": {
+   "cause_chain": "开始换刃时如果后脚先猛扫板尾，板头还没带出方向，板尾就先滑出去了，弯的启动就落在后脚上。",
+   "data": "今天第 8 趟的第 2 段里，有 4 个弯出现甩板尾，前刃 3 个、后刃 1 个，前刃上更明显；换刃起手后脚先扫，板头慢半拍跟上。",
+   "drills": "换刃时前腿膝盖和脚踝多弯一些，重心压向前脚；入弯逐渐立刃，重心收回到双脚之间；之后不要一直压着板头，后脚不要左右踢。",
+   "skills": "用前脚带动板头入弯的能力，让板头带出方向、板尾顺着跟上，雪板能更快进弯。"
+  },
+  "did_well": [
+   "第 3 段后刃最大立刃角 46 度，把板子立得很深。"
+  ],
+  "improvement": {
+   "next_try": "换刃一开始就弯前腿膝盖和脚踝，重心压到前脚，让板头先带出方向。",
+   "why": "起换刃时用后脚扫板尾，板头就慢半拍；先交给前脚压住，板头能更快带出弯的方向。"
+  }
+ },
+ "notes": [
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。",
+  "对应课程的名称目前只有中文。"
+ ]
+}

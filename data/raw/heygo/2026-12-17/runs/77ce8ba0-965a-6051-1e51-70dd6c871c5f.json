@@ -1,0 +1,122 @@
+{
+ "date": "2026-12-17",
+ "run": {
+  "run_id": "77ce8ba0-965a-6051-1e51-70dd6c871c5f",
+  "status": "settled",
+  "start_time": "2026-12-17T13:18:12+08:00",
+  "timezone": "Asia/Shanghai",
+  "duration_s": 134.16,
+  "max_speed_kmh": 45.9,
+  "max_edge_angle_deg": 50.2,
+  "tempo": {
+   "value": 19,
+   "unit": "turns/min"
+  },
+  "turn_count": 30,
+  "avg_radius_m": 12.79,
+  "distance_m": 546.84,
+  "vertical_drop_m": 141.53,
+  "iq": 110,
+  "iq_dimensions": {
+   "timing": 115.5,
+   "pressure": 98.4,
+   "flow": 117.1,
+   "consistency": 100.6
+  },
+  "score_version": "unknown"
+ },
+ "segments": [
+  {
+   "index": 0,
+   "start_time": "2026-12-17T13:18:12+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 6,
+   "max_speed_kmh": 18.9,
+   "max_edge_angle_deg": 26.5,
+   "vertical_drop_m": 7.95,
+   "tempo": {
+    "value": 21.28,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 5.620533517841483,
+   "iq": 77,
+   "iq_dimensions": {
+    "timing": 77.1,
+    "pressure": 71.1,
+    "flow": 94.2,
+    "consistency": 74.4
+   },
+   "highlight": {
+    "status": "skipped",
+    "skip_reason": "no_praisable_metric"
+   }
+  },
+  {
+   "index": 1,
+   "start_time": "2026-12-17T13:19:06+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 24,
+   "max_speed_kmh": 45.9,
+   "max_edge_angle_deg": 50.2,
+   "vertical_drop_m": 116.83,
+   "tempo": {
+    "value": 18.06,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 14.583222177466402,
+   "iq": 110,
+   "iq_dimensions": {
+    "timing": 115.5,
+    "pressure": 98.4,
+    "flow": 117.1,
+    "consistency": 100.6
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "这一段转弯节奏稳了一些，滑完整个人心里踏实",
+    "why_good": "这一段最稳的那几个弯，入弯和出弯的时点几乎踩在同一个拍子上，说明是弯型在带节奏，转弯节奏有起色。",
+    "next_run": "试着翻板换刃，起身时让脚底短暂变轻，再渐渐加压立刃。"
+   }
+  }
+ ],
+ "report": {
+  "status": "generated",
+  "language": "zh",
+  "conclusion": "今天累计落差一整天攒下这么多下降高度，滑得真过瘾。",
+  "headline": "前刃后刃立刃一样到位，这趟滑得很尽兴",
+  "memory_headline": "雪光铺在刃下，风一路后退",
+  "next_focus": [
+   {
+    "name": "圆滑弯形",
+    "summary": "让转弯连续顺畅，提高弯形的圆润度，减少甩板尾。"
+   }
+  ],
+  "detailed_summary": "换刃时压力能放掉，立刃在弯里也维持得住，速度没怎么忽快忽慢，弯一个接一个接下来。",
+  "deep_dive": {
+   "data": "两边立刃的高度几乎一样，几次前刃弯也高度一致，速度没有忽快忽慢。立刃在弯里维持得住，换刃前后压力明显放下。入弯立刃偏慢，施压力量还有些起伏。还能往上提的是前刃的弯型，已经接近，只差有一段转得偏急；弯型闭合最有空间。",
+   "drills": "入弯时双膝均匀弯曲，均匀施压在板刃上；弯中膝盖多弯一点，慢慢增加立刃，持续引导板头沿圆弧转；出弯让雪板横切，滑出闭合弯形，速度稳了再换下一个刃。前刃弯多留意。",
+   "skills": "连续换刃时重心转换平稳、膝盖始终有弯曲，把转弯滑成完整圆弧的能力。"
+  },
+  "did_well": [
+   "到这一趟为止，今天累计落差 2.1 km，一趟趟滑下来的下降高度攒到这儿了。"
+  ],
+  "improvement": {
+   "next_try": "出弯时让雪板横切，滑出闭合弯形，等速度稳下来再换下一个刃。",
+   "why": "把弯收成闭合圆弧，转弯能接得更顺，弯形也更圆润。"
+  },
+  "practice": {
+   "reason": "unmet_rank"
+  }
+ },
+ "notes": [
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。",
+  "对应课程的名称目前只有中文。"
+ ]
+}

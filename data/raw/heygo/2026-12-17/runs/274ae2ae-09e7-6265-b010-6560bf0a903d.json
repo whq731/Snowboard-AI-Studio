@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-17",
+ "run": {
+  "run_id": "274ae2ae-09e7-6265-b010-6560bf0a903d",
+  "status": "settled",
+  "start_time": "2026-12-17T11:57:01+08:00",
+  "timezone": "Asia/Shanghai",
+  "duration_s": 152.4,
+  "max_speed_kmh": 47.9,
+  "max_edge_angle_deg": 52.8,
+  "tempo": {
+   "value": 16,
+   "unit": "turns/min"
+  },
+  "turn_count": 38,
+  "avg_radius_m": 11.38,
+  "distance_m": 978.54,
+  "vertical_drop_m": 149.58,
+  "iq": 109,
+  "iq_dimensions": {
+   "timing": 120,
+   "pressure": 101.5,
+   "flow": 126.4,
+   "consistency": 102
+  },
+  "score_version": "unknown"
+ },
+ "segments": [
+  {
+   "index": 0,
+   "start_time": "2026-12-17T11:57:01+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 10,
+   "max_speed_kmh": 26,
+   "max_edge_angle_deg": 21.8,
+   "vertical_drop_m": 23,
+   "tempo": {
+    "value": 9.73,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 6.5558895109897275,
+   "iq": 71,
+   "iq_dimensions": {
+    "timing": 63.6,
+    "pressure": 64.3,
+    "flow": 84.5,
+    "consistency": 65.1
+   },
+   "diagnosis": {
+    "issue_id": "issue_lacking_top_half",
+    "title": "换完刃板头直接朝下，没画上半弧",
+    "affected_turns": 5,
+    "total_turns": 10,
+    "affected_ratio": 0.5,
+    "edge_bias": {
+     "label": "后刃更多",
+     "value": "heel_more"
+    },
+    "cause": "换刃后旋转引导不足，板头太早冲落线",
+    "next_try": "入弯时先画个小勾，然后再往下滑",
+    "courses": [
+     {
+      "id": "trick_upper_arc_line",
+      "name": "上半弧走线",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "skipped",
+    "skip_reason": "no_praisable_metric"
+   }
+  },
+  {
+   "index": 1,
+   "start_time": "2026-12-17T11:58:15+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 28,
+   "max_speed_kmh": 47.9,
+   "max_edge_angle_deg": 52.8,
+   "vertical_drop_m": 125.99,
+   "tempo": {
+    "value": 21.32,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 13.109421653174484,
+   "iq": 109,
+   "iq_dimensions": {
+    "timing": 120,
+    "pressure": 101.5,
+    "flow": 126.4,
+    "consistency": 102
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "立刃压得扎实多了，这几个弯滑完心里特别痛快",
+    "why_good": "这一段最稳的那几个弯里，脚底一直抓住雪面，板刃顺着弧线切进雪里，说明立刃保持有起色。",
+    "next_run": "先从走刃大弯试起，提速后顺着倾倒一点点加刃"
+   }
+  }
+ ],
+ "report": {
+  "status": "generated",
+  "language": "zh",
+  "conclusion": "第 2 段板子立得这么深，真够过瘾。",
+  "headline": "换刃后板头转得太急，弯的前半段还没走圆",
+  "memory_headline": "雪面留一道弧，风替我记住",
+  "next_focus": [
+   {
+    "name": "上半弧走线",
+    "summary": "提前换刃，让板头先朝雪道侧面走一段，再顺势转向山下。"
+   },
+   {
+    "name": "入刃训练",
+    "summary": "从平板开始，前脚轻踩，板头下滑后逐渐增加刃角，再慢慢回到平板。"
+   }
+  ],
+  "detailed_summary": "板子刚压上新刃就急着往山下转，弯的前半段走不圆，脚下能感到板子一下就往下冲。",
+  "deep_dive": {
+   "cause_chain": "换刃后板头如果太快转向山下，转弯前半段就没有足够空间走圆，上半弧会显得扁。",
+   "data": "第 1 段有 5 个弯出现这个问题，后刃更多：后刃 4 个、前刃 1 个；刚换上新刃，板头就急着往山下转。",
+   "drills": "看向下个弯上半段目标方向；换刃后及时立刃，前腿膝盖带板头转向；滚落线前横切或往山上走线，逐渐加压；进滚落线保持稳定，完成下半弧再准备换刃。",
+   "skills": "换刃前半段的走线控制，让雪板不直接冲向山下，上半弧走得更饱满。"
+  },
+  "did_well": [
+   "第 2 段最大立刃角 53 度，把板子立得很深。",
+   "第 2 段立刃起落很顺，没有忽快忽慢，立刃流畅度 63%。"
+  ],
+  "improvement": {
+   "next_try": "换刃后别急着转向山下，先立刃让板头朝雪道侧面走一段",
+   "why": "让板头先往雪道侧面走一段，上半弧才走得圆，不会一换刃就往下冲。"
+  }
+ },
+ "notes": [
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。",
+  "对应课程的名称目前只有中文。"
+ ]
+}

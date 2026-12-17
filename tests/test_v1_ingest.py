@@ -37,10 +37,11 @@ class RawArchiveTests(unittest.TestCase):
             # 幂等：再跑一次不重复创建
             self.assertEqual(ingest_mod.migrate_legacy_archive(LEGACY_ARCHIVE_ROOT, raw), [])
 
-    def test_repo_raw_archive_covers_10_days_132_runs(self):
+    def test_repo_raw_archive_covers_11_days(self):
         days = ingest_mod.list_raw_days(DEFAULT_RAW_ROOT)
-        self.assertEqual(len(days), 10)
+        self.assertEqual(len(days), 11)
         self.assertIn("2026-12-15", days)
+        self.assertIn("2026-12-17", days)
 
 
 class IngestTests(unittest.TestCase):
@@ -56,12 +57,12 @@ class IngestTests(unittest.TestCase):
 
     def test_ingest_all_days(self):
         summaries = ingest_mod.ingest_all(self.conn, DEFAULT_RAW_ROOT)
-        self.assertEqual(len(summaries), 10)
-        self.assertEqual(sum(s["runs"] for s in summaries), 132)
-        self.assertEqual(sum(s["details"] for s in summaries), 6)
-        self.assertEqual(sum(s["segments"] for s in summaries), 21)
+        self.assertEqual(len(summaries), 11)
+        self.assertEqual(sum(s["runs"] for s in summaries), 147)
+        self.assertEqual(sum(s["details"] for s in summaries), 21)
+        self.assertEqual(sum(s["segments"] for s in summaries), 60)
         cnt = self.conn.execute("SELECT COUNT(*) AS c FROM run WHERE has_detail = 1").fetchone()
-        self.assertEqual(cnt["c"], 6)
+        self.assertEqual(cnt["c"], 21)
 
     def test_run7_segments_and_boundaries(self):
         ingest_mod.ingest_day(self.conn, DEFAULT_RAW_ROOT, "2026-12-15")

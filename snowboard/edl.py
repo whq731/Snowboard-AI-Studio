@@ -229,6 +229,7 @@ def build_edl(
     sort: Optional[str] = None,
     playback_rate: float = 1.0,
     prefer_proxy: bool = False,
+    all_runs: bool = False,
     now: Optional[datetime] = None,
 ) -> dict:
     """生成一条竖屏成片的 EDL v1（并返回 dict，不写文件）。
@@ -244,11 +245,23 @@ def build_edl(
     rate = float(playback_rate)
     if not (0.5 <= rate <= 2.0):
         raise EdlError(f"playback_rate 必须在 0.5–2.0 之间（当前 {playback_rate}）")
-    run = find_run(conn, date, run_id=run_id, run_index=run_index)
-    run_id = str(run["run_id"])
-    segments = load_segments(conn, run_id)
-    if not segments:
-        raise EdlError(f"run {run_id} 没有分段明细（get_run），无法生成分段级 EDL")
+    if all_runs:
+        segments = load_day_segments(conn, date, None)
+        if not segments:
+            raise EdlError(f"{date} 没有任何带 get_run 明细的分段")
+        run_rows = {str(r["run_id"]): r for r in conn.execute(
+            "SELECT * FROM run WHERE day_id = ?", (date,)).fetchall()}
+        run = run_rows.get(segments[0].run_id)
+        run_id = str(run["run_id"]) if run else ""
+        score_version = segments[0].score_version
+    else:
+        run = find_run(conn, date, run_id=run_id, run_index=run_index)
+        run_id = str(run["run_id"])
+        segments = load_segments(conn, run_id)
+        if not segments:
+            raise EdlError(f"run {run_id} 没有分段明细（get_run），无法生成分段级 EDL")
+        run_rows = {run_id: run}
+        score_version = run["score_version"]
 
     all_assets = assets if assets is not None else asset_windows_from_db(conn)
     if not all_assets:
@@ -273,7 +286,6 @@ def build_edl(
     if prefer_proxy:
         warnings.append("预览模式：优先使用 LRF 低清代理素材（画质较低，仅用于预览/校时）")
 
-    score_version = run["score_version"]
     pool = load_day_segments(conn, date, score_version)
     if not pool:
         pool = segments
@@ -341,6 +353,8 @@ def build_edl(
         src_out = round(src_in + take_out * rate, 3)
         m = seg.metrics
         dims = m.get("iq_dimensions") or {}
+        rrow = run_rows.get(seg.run_id)
+        rmetrics = json.loads(rrow["metrics_json"]) if (rrow is not None and rrow["metrics_json"]) else {}
         hud = {
             "iq": m.get("iq"),
             "max_edge_angle_deg": m.get("max_edge_angle_deg"),
@@ -348,18 +362,18 @@ def build_edl(
             "turn_count": m.get("turn_count"),
             "tempo_turns_per_min": (m.get("tempo") or {}).get("value"),
             "iq_dimensions": dims,
-            "run_iq": run["iq"],
-            "run_max_edge_angle_deg": (json.loads(run["metrics_json"]) or {}).get("max_edge_angle_deg"),
-            "run_max_speed_kmh": (json.loads(run["metrics_json"]) or {}).get("max_speed_kmh"),
+            "run_iq": (rrow["iq"] if rrow is not None else None),
+            "run_max_edge_angle_deg": rmetrics.get("max_edge_angle_deg"),
+            "run_max_speed_kmh": rmetrics.get("max_speed_kmh"),
             "highlight_headline": (seg.highlight or {}).get("headline"),
             "diagnosis_title": (seg.diagnosis or {}).get("title"),
         }
         clips.append({
-            "clip_id": f"{date}-r{int(run['run_index']):02d}-s{seg.idx:02d}",
+            "clip_id": f"{date}-r{int(seg.run_index):02d}-s{seg.idx:02d}",
             "asset_id": piece.asset_id,
             "asset_file": Path(piece.path).name if piece.path else None,
-            "run_id": run_id,
-            "run_index": int(run["run_index"]),
+            "run_id": seg.run_id,
+            "run_index": int(seg.run_index),
             "segment_index": seg.idx,
             "source_in_s": src_in,
             "source_out_s": src_out,
@@ -402,6 +416,7 @@ def build_edl(
             "score_version": score_version,
         },
         "calibration": calib.to_dict(),
+        "day_mode": bool(all_runs),
         "selection": {
             "sort": sort,
             "playback_rate": rate,

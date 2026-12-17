@@ -69,8 +69,8 @@ class RecapTests(_Base):
         self.assertEqual(f["max_edge_angle_deg"], 53.9)
         self.assertEqual(f["total_turn_count"], 633)
         self.assertEqual(f["score_versions"], ["unknown"])
-        self.assertEqual(len(r["trend"]), 10)
-        self.assertEqual(r["trend"][-1]["date"], "2026-12-15")
+        self.assertEqual(len(r["trend"]), 11)
+        self.assertEqual(r["trend"][-1]["date"], "2026-12-17")
         self.assertTrue(r["highlights"])
         titles = [d["title"] for d in r["diagnoses"]]
         self.assertIn("弯形不对称-闭合与开放", titles)
@@ -266,6 +266,53 @@ class RenderM3E2ETests(unittest.TestCase):
         vf = cut[cut.index("-vf") + 1]
         self.assertIn("setpts=PTS/0.5", vf)
         self.assertIn("atempo=0.5", cut)
+
+
+class DayModeAndPanoramaTests(_Base):
+    def _assets_1217(self):
+        from datetime import datetime
+        return [
+            AssetWindow("ast_73", None, parse_aware("2026-12-17T11:27:27+08:00"), 16171, "mp4"),
+            AssetWindow("ast_74", None, parse_aware("2026-12-17T11:29:05+08:00"), 170773, "osv"),
+            AssetWindow("ast_75", None, parse_aware("2026-12-17T11:39:42+08:00"), 138859, "osv"),
+            AssetWindow("ast_76", None, parse_aware("2026-12-17T12:32:42+08:00"), 125867, "osv"),
+        ]
+
+    def test_all_runs_day_highlight_edl(self):
+        assets = self._assets_1217()
+        cal = Calibration(offset_ms=0.0, drift=0.0, residual_ms=0.0, confidence="uncalibrated",
+                          ref_camera_utc=iso_utc(assets[0].camera_start), anchors=[])
+        edl = build_edl(self.conn, date="2026-12-17", preset_name="tiktok_30s", cfg=self.cfg,
+                        calibration=cal, assets=assets, all_runs=True)
+        self.assertEqual(validate_edl(edl), [])
+        self.assertTrue(edl["day_mode"])
+        self.assertAlmostEqual(edl["selection"]["achieved_duration_s"], 30.0, places=2)
+        self.assertEqual([c["run_index"] for c in edl["clips"]], [9, 3, 2])
+        self.assertEqual([c["segment_index"] for c in edl["clips"]], [1, 1, 1])
+        self.assertEqual([c["asset_id"] for c in edl["clips"]], ["ast_76", "ast_75", "ast_74"])
+        self.assertEqual(edl["clips"][0]["hud"]["iq"], 115)
+        end = hud.build_card_ass("ending", edl, duration_s=2.0)
+        for needle in ("雪日数据卡", "最佳分段  IQ 115", "来自 3 趟", "第9趟第2段 · 第3趟第2段 · 第2趟第2段"):
+            self.assertIn(needle, end)
+        op = hud.build_card_ass("opening", edl, duration_s=1.2)
+        self.assertIn("2026-12-17 · 雪日精选", op)
+
+    def test_panorama_build_spec(self):
+        from snowboard import panorama
+
+        spec = panorama.build_spec("C:/x/CAM.OSV", 22.0, 32.0, "C:/out/c.mp4",
+                                   size=(1080, 1920), fps=30, yaw=10, pitch=-5, fov=80)
+        self.assertEqual(spec["src"], "C:/x/CAM.OSV")
+        self.assertEqual((spec["in"], spec["out"]), (22.0, 32.0))
+        self.assertEqual(spec["size"], [1080, 1920])
+        self.assertEqual(spec["fps"], 30)
+        self.assertEqual(spec["proj"], "flat")
+        self.assertEqual(spec["seam"], "flow")
+        self.assertEqual(spec["stabilize"], "level")
+        self.assertEqual(spec["keys"], [{"t": 0, "yaw": 10.0, "pitch": -5.0, "fov": 80.0}])
+        from snowboard.errors import RenderError
+        with self.assertRaises(RenderError):
+            panorama.build_spec("C:/x/CAM.OSV", 5.0, 5.0, "C:/out/c.mp4")
 
 
 if __name__ == "__main__":

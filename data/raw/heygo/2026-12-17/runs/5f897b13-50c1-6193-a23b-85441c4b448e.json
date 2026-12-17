@@ -1,0 +1,148 @@
+{
+ "date": "2026-12-17",
+ "run": {
+  "run_id": "5f897b13-50c1-6193-a23b-85441c4b448e",
+  "status": "settled",
+  "start_time": "2026-12-17T12:50:13+08:00",
+  "timezone": "Asia/Shanghai",
+  "duration_s": 145.52,
+  "max_speed_kmh": 45.1,
+  "max_edge_angle_deg": 45.3,
+  "tempo": {
+   "value": 16,
+   "unit": "turns/min"
+  },
+  "turn_count": 38,
+  "avg_radius_m": 11.02,
+  "distance_m": 990.98,
+  "vertical_drop_m": 151.74,
+  "iq": 111,
+  "iq_dimensions": {
+   "timing": 114.1,
+   "pressure": 101.4,
+   "flow": 127.6,
+   "consistency": 102.8
+  },
+  "score_version": "unknown"
+ },
+ "segments": [
+  {
+   "index": 0,
+   "start_time": "2026-12-17T12:50:13+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 20,
+   "max_speed_kmh": 45,
+   "max_edge_angle_deg": 45.3,
+   "vertical_drop_m": 151.22,
+   "tempo": {
+    "value": 15.46,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 6.321941905841404,
+   "iq": 94,
+   "iq_dimensions": {
+    "timing": 109.2,
+    "pressure": 97.4,
+    "flow": 101.5,
+    "consistency": 95.7
+   },
+   "diagnosis": {
+    "issue_id": "issue_lacking_top_half",
+    "title": "换完刃板头直接朝下，没画上半弧",
+    "affected_turns": 12,
+    "total_turns": 20,
+    "affected_ratio": 0.6,
+    "edge_bias": {
+     "label": "前后刃相当",
+     "value": "balanced"
+    },
+    "cause": "换刃后旋转引导不足，板头太早冲落线",
+    "next_try": "入弯时先画个小勾，然后再往下滑",
+    "courses": [
+     {
+      "id": "trick_upper_arc_line",
+      "name": "上半弧走线",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "落脚轻快，这一段搓雪中回转滑得心里很踏实",
+    "why_good": "大部分弯的间隔差不多长，弯与弯之间脚底会轻一下，说明压力释放得干净，弯也能接得住。",
+    "next_run": "先试着翻板换刃，起身时让脚底短暂变轻，再由前膝带出换刃"
+   }
+  },
+  {
+   "index": 1,
+   "start_time": "2026-12-17T12:51:31+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 18,
+   "max_speed_kmh": 45.1,
+   "max_edge_angle_deg": 45.1,
+   "vertical_drop_m": 151.22,
+   "tempo": {
+    "value": 15.9,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 16.244039984304656,
+   "iq": 111,
+   "iq_dimensions": {
+    "timing": 114.1,
+    "pressure": 101.4,
+    "flow": 127.6,
+    "consistency": 102.8
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "换刃时板刃立得顺了一些，这一段滑完心里很舒坦",
+    "why_good": "这一段最稳的那几个弯，踝膝平稳加压，板刃在弯里一路抓住雪面，没有忽轻忽重，立刃自然就顺了一些。",
+    "next_run": "试着翻板换刃，靠自然起身让板放平，脚底短暂变轻再立刃"
+   }
+  }
+ ],
+ "report": {
+  "status": "generated",
+  "language": "zh",
+  "conclusion": "后半程的弯型更圆，节奏也接得更连贯，搓雪一路转下来挺有味道。",
+  "headline": "起弯那一下后脚先扫出板尾，板头慢半拍才跟上方向",
+  "memory_headline": "山色从身边滑过，弯里很安静",
+  "next_focus": [
+   {
+    "name": "前脚入弯",
+    "summary": "换刃时前腿先弯曲，把重心给前脚，带着板头入弯。"
+   },
+   {
+    "name": "渐进立刃",
+    "summary": "换刃后先小角度立刃，随转弯逐渐加大刃角，弯尾再慢慢减小立刃角。"
+   }
+  ],
+  "detailed_summary": "这趟有几个弯刚起步，后脚先把板尾带出去，板头晚一点才接上方向，转弯起手时脚下不太踏实。",
+  "deep_dive": {
+   "cause_chain": "开始换刃时用后脚猛扫板尾，板头就没有机会先带出方向，转弯的启动顺序就被后脚抢了先。",
+   "data": "第 1 段 20 个弯里有 6 个刚起步就让后脚扫出板尾，前后刃各 3 次，板头慢半拍才跟上方向。",
+   "drills": "换刃时前腿膝盖和脚踝多弯一些，重心压到前脚；入弯逐渐立刃，重心收回到双脚之间；别一直压着板头，后脚也不要左右踢。",
+   "skills": "用前脚带出方向、让雪板更快进弯的能力，启动换刃时由前腿主导板头的走向。"
+  },
+  "did_well": [
+   "换刃后立刃起得更早，弯一进来就能带着板子走起来。",
+   "后半程的弯型更圆，弯与弯之间的节奏也接得更连贯。"
+  ],
+  "improvement": {
+   "next_try": "换刃一开始就多弯前腿膝盖和脚踝，重心压到前脚，带着板头入弯",
+   "why": "先让板头带出方向，后脚就不必抢着去扫板尾，换刃也能更快进弯。"
+  }
+ },
+ "notes": [
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。",
+  "对应课程的名称目前只有中文。"
+ ]
+}

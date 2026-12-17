@@ -186,3 +186,30 @@ python -m unittest discover -s tests -p "test_*.py"
 1. **DJI Studio 未安装** → OSV 拼接/取景导出（0074–0076 → 平面/竖屏 MP4）还没法做；装好后我可以按这个流程接：`ingest --media <导出目录> → sync → select → render --bookends → recap`。
 2. **2026-12-17 的 Heygo 数据未归档**（本会话没有 Heygo MCP 连接器，`data/raw/heygo` 最新只到 12-15）→ 今天的素材还不能按分段自动选片；从 Heygo 客户端导出 12-17 的 `get_day` / `get_run` JSON 后可用 `python -m snowboard archive --date 2026-12-17 --from-json <路径>` 导入。
 3. **开源 OSV 直转已实测可用**（见 `docs/OSV_OPENSOURCE_EVAL.md`）：`osvcut` 可直接把 OSV 片段渲染成 9:16 竖屏 MP4；`dji-osv-converter` 可把 OSV 转成 4K/8K 10-bit 全景 MP4（本机 4K 30s 138.8s / 8K 3.4 fps；非 8K 录制需本地校准缩放补丁；仓库无 LICENSE 需先授权）。DJI Studio 已从强制依赖降为可选兜底（DESIGN.md §9 已更新）。下一步：新增 `snowboard/panorama.py` 适配 osvcut。
+
+---
+
+## 9. 2026-12-17 真实雪日闭环（Heygo 数据 + 真实 OSV，全程无 DJI Studio）
+
+**输入**：资料库 zip `heygo_2026-12-17_raw.zip`（day.json + 15 趟 get_run 明细）→ `python -m snowboard archive --date 2026-12-17 --from-json …` → 入库 **15 趟 / 15 明细 / 39 段**；素材 `media/original/` 的 4 段真实录制（0073 平面 MP4、0074/0075/0076 OSV）。
+
+**时间匹配（delta=0 未校准试算，LRF 代理已自动剔除）**：
+- 0074（11:29:05–11:31:55）→ 第 2 趟 段1 尾部 82s + 段2 80s（IQ 97）
+- 0075（11:39:42–11:42:00）→ 第 3 趟 段2 122s（IQ 104）
+- 0076（12:32:42–12:34:47）→ 第 9 趟 段2 99s（IQ 115，当日最佳分段）
+- 0073 平面 MP4 16s 落在第 2 趟段1 内（休息自拍）；其余 12 趟无对应素材（`none`）
+
+**雪日集锦**（新增 `select --all-runs` 跨趟选片 + `snowboard/panorama.py` 调 osvcut 直接渲染 OSV 片段）：
+
+| 顺序 | 片段 | 来源 | 取景 | HUD |
+|---|---|---|---|---|
+| 1 | 2026-12-17-r09-s01 | 0076 OSV 22–32s | 1080×1920 yaw0/pitch0/fov90，flow 接缝 + IMU 水平校正 | IQ 115 / 41.3° / 40.8 km/h / 30 弯 / 18.2 弯每分 |
+| 2 | 2026-12-17-r03-s01 | 0075 OSV 15–25s | 同上 | IQ 104 / 44.0° / 38.1 km/h / 26 弯 |
+| 3 | 2026-12-17-r02-s01 | 0074 OSV 82–92s | 同上 | IQ 97 / 39.5° / 43.1 km/h |
+
+- 成片：`output/2026-12-17/2026-12-17-day-tiktok_30s-cards.mp4`（含片头「雪日高光」+ 片尾「雪日数据卡」）：**33.221s / 1080×1920@30 / h264+aac / 44.6MB / verified=True**；渲染总耗时 2m33s（3 次 osvcut 1080×1920@30 片段 + HUD + 卡片 + 拼接）
+- 抽帧：`out/osv_eval/real_0.6s.png`（片头）、`real_6s.png` / `real_16s.png` / `real_26s.png`（三段 HUD）、`real_31.8s.png`（片尾数据卡）
+- 复盘：`output/2026-12-17/recap_2026-12-17.md`、`poster_2026-12-17.png`（1080×1920）、`recap_2026-12-17.json`；概览 15 趟 / 13.06 km / 最佳 IQ 115 / 最高速 47.9 / 最大立刃 52.8°，与用户提供的 Heygo 文档完全一致
+- 测试：165 条全过（新增跨趟 EDL、日卡、panorama spec 3 条；归档计数更新为 11 天 147 趟 21 明细 60 段）
+
+**已知限制**：本次未校准相机时差（delta=0 假设，`uncalibrated` 警告）；待用人工锚点（如起滑/摔倒瞬间）校准后可复跑。选片只覆盖 4 段素材对应的时间窗；其余时段标 `none` 并提示。

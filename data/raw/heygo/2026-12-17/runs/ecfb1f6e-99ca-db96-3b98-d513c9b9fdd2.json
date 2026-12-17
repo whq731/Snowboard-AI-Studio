@@ -1,0 +1,168 @@
+{
+ "date": "2026-12-17",
+ "run": {
+  "run_id": "ecfb1f6e-99ca-db96-3b98-d513c9b9fdd2",
+  "status": "settled",
+  "start_time": "2026-12-17T12:31:33+08:00",
+  "timezone": "Asia/Shanghai",
+  "duration_s": 190,
+  "max_speed_kmh": 40.8,
+  "max_edge_angle_deg": 41.3,
+  "tempo": {
+   "value": 17,
+   "unit": "turns/min"
+  },
+  "turn_count": 40,
+  "avg_radius_m": 11.2,
+  "distance_m": 986.61,
+  "vertical_drop_m": 152.24,
+  "iq": 115,
+  "iq_dimensions": {
+   "timing": 115.1,
+   "pressure": 96.7,
+   "flow": 115.7,
+   "consistency": 99.9
+  },
+  "score_version": "unknown"
+ },
+ "segments": [
+  {
+   "index": 0,
+   "start_time": "2026-12-17T12:31:33+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 10,
+   "max_speed_kmh": 23.1,
+   "max_edge_angle_deg": 23.2,
+   "vertical_drop_m": 17.52,
+   "tempo": {
+    "value": 15.29,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 5.15004063574474,
+   "iq": 76,
+   "iq_dimensions": {
+    "timing": 69.2,
+    "pressure": 67,
+    "flow": 92.6,
+    "consistency": 72.9
+   },
+   "diagnosis": {
+    "issue_id": "issue_lacking_top_half",
+    "title": "换完刃板头直接朝下，没画上半弧",
+    "affected_turns": 7,
+    "total_turns": 10,
+    "affected_ratio": 0.7,
+    "edge_bias": {
+     "label": "前刃更多",
+     "value": "toe_more"
+    },
+    "cause": "换刃后旋转引导不足，板头太早冲落线",
+    "next_try": "入弯时先画个小勾，然后再往下滑",
+    "courses": [
+     {
+      "id": "trick_upper_arc_line",
+      "name": "上半弧走线",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "弯形圆了一些，这几个弯滑得心里痛快又轻松",
+    "why_good": "大部分弯从入弯到出弯都收了回来，板刃顺着弧线抓住雪面，说明这一段最完整的几个弯你控住了弯形。",
+    "next_run": "试着走刃大弯，入弯时顺着板刃慢慢倾倒，脚底抓住雪"
+   }
+  },
+  {
+   "index": 1,
+   "start_time": "2026-12-17T12:33:04+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 30,
+   "max_speed_kmh": 40.8,
+   "max_edge_angle_deg": 41.3,
+   "vertical_drop_m": 128.89,
+   "tempo": {
+    "value": 18.17,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 13.221644466915844,
+   "iq": 115,
+   "iq_dimensions": {
+    "timing": 115.1,
+    "pressure": 96.7,
+    "flow": 115.7,
+    "consistency": 99.9
+   },
+   "diagnosis": {
+    "issue_id": "issue_kicking_back_foot",
+    "title": "板尾甩出去了，板头没先进弯",
+    "affected_turns": 8,
+    "total_turns": 30,
+    "affected_ratio": 0.27,
+    "edge_bias": {
+     "label": "前刃更多",
+     "value": "toe_more"
+    },
+    "cause": "入弯不会用前脚踝膝胯先拧着把板头带出去，入弯只能拿后脚把板尾横扫开",
+    "next_try": "感受前脚「画」出弯的开头，后脚只是跟",
+    "courses": [
+     {
+      "id": "trick_front_foot_entry",
+      "name": "前脚入弯",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "板刃一点点抓住雪面，这一段滑完心里特别有底",
+    "why_good": "这一段最稳的那几个弯，板刃立起来后都能贴住雪，没有中途滑掉，说明你的立刃保持有起色。",
+    "next_run": "下一趟试着翻板换刃，先让脚底轻一下，再由前膝引导换刃"
+   }
+  }
+ ],
+ "report": {
+  "status": "generated",
+  "language": "zh",
+  "conclusion": "今天累计转弯一个接一个攒下来，看着真痛快。",
+  "headline": "换刃时后脚先扫出板尾，弯还是一个接一个续上了",
+  "memory_headline": "时速 40.8，风景一路快进",
+  "next_focus": [
+   {
+    "name": "前脚入弯",
+    "summary": "换刃时前腿先弯曲，把重心给前脚，带着板头入弯。"
+   },
+   {
+    "name": "更早立刃",
+    "summary": "在板头冲向山下之前，就换到下一个刃上。"
+   }
+  ],
+  "detailed_summary": "换刃刚起手，后脚先把板尾甩出去，板头晚半拍才跟上方向；这趟的弯整体还是接了下来。",
+  "deep_dive": {
+   "cause_chain": "换刃起手时，若后脚猛扫板尾而没先让板头带方向，板子会先被甩出去。",
+   "data": "第2段出现了8次甩板尾，更多是在前刃，换刃刚起手后脚就先扫出去。",
+   "drills": "换刃时前腿膝盖和脚踝多弯一些，重心压到前脚，带板头入弯；入弯逐渐立刃，重心收到双脚之间；别一直压着板头，后脚别左右踢。",
+   "skills": "建立用前脚带动入弯、让板头先带方向的能力。"
+  },
+  "did_well": [
+   "到这一趟为止，今天累计 321 个弯，一个弯接一个弯地转了下来。"
+  ],
+  "improvement": {
+   "next_try": "换刃一开始就多弯前腿膝盖和脚踝，把重心压到前脚，让板头先带出方向",
+   "why": "先让板头带出方向，就不用靠后脚去扫板尾。"
+  }
+ },
+ "notes": [
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。",
+  "对应课程的名称目前只有中文。"
+ ]
+}

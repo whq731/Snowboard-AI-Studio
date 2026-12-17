@@ -261,6 +261,11 @@ def render_edl(
     hud_safe_x: int = 84,
     hud_safe_bottom: int = 430,
     duration_tolerance_s: float = 0.8,
+    osv_render: bool = True,
+    osv_python: Optional[str] = None,
+    osv_stabilize: str = "level",
+    osv_seam: str = "flow",
+    osv_timeout: float = 1800.0,
 ) -> RenderResult:
     errs = validate_edl(edl)
     if errs:
@@ -319,11 +324,33 @@ def render_edl(
             rate = float(clip.get("playback_rate") or 1.0)
             src_dur = float(clip["source_out_s"]) - float(clip["source_in_s"])
             dur = src_dur / rate
+            asset_file = str(clip.get("asset_file") or "")
+            is_osv = asset_file.lower().endswith(".osv")
+            in_s = float(clip["source_in_s"])
             if dry_run:
-                src_display = clip.get("asset_file") or clip.get("asset_id") or "source.mp4"
+                if is_osv and osv_render:
+                    src_display = f"osvcut_clip_{i:02d}.mp4"
+                    in_s = 0.0
+                else:
+                    src_display = asset_file or clip.get("asset_id") or "source.mp4"
             else:
                 src = resolve_clip_source(clip, conn=conn, source_root=source_root, project_dir=project_dir)
-                src_display = str(src)
+                if src.suffix.lower() == ".osv" and osv_render:
+                    from . import panorama
+
+                    view = clip.get("view") or {}
+                    intermediate = temp_dir / f"osv_{i:02d}.mp4"  # type: ignore[operator]
+                    panorama.render_osv_clip(
+                        src, float(clip["source_in_s"]), float(clip["source_out_s"]), intermediate,
+                        size=(w, h), fps=fps, yaw=float(view.get("yaw", 0.0)),
+                        pitch=float(view.get("pitch", 0.0)), fov=float(view.get("fov", 90.0)),
+                        stabilize=osv_stabilize, seam=osv_seam, python_exe=osv_python,
+                        timeout=osv_timeout, workdir=temp_dir,
+                    )
+                    src_display = str(intermediate)
+                    in_s = 0.0
+                else:
+                    src_display = str(src)
             vf = (f"scale={w}:{h}:force_original_aspect_ratio=increase,"
                   f"crop={w}:{h}")
             if abs(rate - 1.0) > 1e-9:
@@ -347,7 +374,7 @@ def render_edl(
                     audio_filter = f"atempo={rate:g}"
             clip_out = (temp_dir / f"clip_{i:02d}.mp4") if temp_dir else Path(f"clip_{i:02d}.mp4")
             cmd = build_cut_command(
-                str(exe), src_display, float(clip["source_in_s"]), src_dur, str(clip_out),
+                str(exe), src_display, in_s, src_dur, str(clip_out),
                 vf=vf, video_codec=video_codec, crf=crf, preset=preset,
                 audio_bitrate=audio_bitrate, audio_filter=audio_filter,
             )

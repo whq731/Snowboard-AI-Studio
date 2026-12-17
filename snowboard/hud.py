@@ -229,7 +229,7 @@ def build_card_ass(
                              tags=f"\\an5\\pos({cx},{int(h * 0.30)})\\fad(300,150)"))
         out.append(_dialogue("HUDBadge", start, end, "雪日高光",
                              tags=f"\\an5\\pos({cx},{int(h * 0.38)})\\fad(300,150)"))
-        line2 = f"{date} · 第{run.get('run_index')}趟"
+        line2 = f"{date} · 雪日精选" if edl.get("day_mode") else f"{date} · 第{run.get('run_index')}趟"
         out.append(_dialogue("HUDMetric", start, end, line2,
                              tags=f"\\an5\\pos({cx},{int(h * 0.52)})\\fad(350,150)"))
         total = 0.0
@@ -249,14 +249,29 @@ def build_card_ass(
         for c in clips:
             total += (float(c["source_out_s"]) - float(c["source_in_s"])) / float(c.get("playback_rate") or 1.0)
         hud0 = (clips[0].get("hud") or {}) if clips else {}
-        rows = [
-            f"今日精华  {len(clips)} 段 · {total:.1f}s",
-            f"整趟峰值  立刃 {hud0.get('run_max_edge_angle_deg')}° · 速度 {hud0.get('run_max_speed_kmh')} km/h",
-            f"整趟 IQ  {run.get('iq')} · 第{run.get('run_index')}趟",
-            "精选段落  " + " · ".join(
-                f"第{int(c['segment_index']) + 1}段" for c in clips if c.get("segment_index") is not None
-            ),
-        ]
+        if edl.get("day_mode"):
+            best_iq = max(((c.get("hud") or {}).get("iq") or 0) for c in clips)
+            best_edge = max(((c.get("hud") or {}).get("max_edge_angle_deg") or 0) for c in clips)
+            best_speed = max(((c.get("hud") or {}).get("max_speed_kmh") or 0) for c in clips)
+            n_runs = len({c.get("run_id") for c in clips})
+            rows = [
+                f"今日精华  {len(clips)} 段 · {total:.1f}s",
+                f"入选峰值  立刃 {best_edge}° · 速度 {best_speed} km/h",
+                f"最佳分段  IQ {best_iq} · 来自 {n_runs} 趟",
+                "精选段落  " + " · ".join(
+                    f"第{int(c.get('run_index') or 0)}趟第{int(c['segment_index']) + 1}段"
+                    for c in clips if c.get("segment_index") is not None
+                ),
+            ]
+        else:
+            rows = [
+                f"今日精华  {len(clips)} 段 · {total:.1f}s",
+                f"整趟峰值  立刃 {hud0.get('run_max_edge_angle_deg')}° · 速度 {hud0.get('run_max_speed_kmh')} km/h",
+                f"整趟 IQ  {run.get('iq')} · 第{run.get('run_index')}趟",
+                "精选段落  " + " · ".join(
+                    f"第{int(c['segment_index']) + 1}段" for c in clips if c.get("segment_index") is not None
+                ),
+            ]
         yy = int(h * 0.46)
         for i, text in enumerate(rows):
             if "None" in text or text.endswith("  "):

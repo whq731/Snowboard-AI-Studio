@@ -1,0 +1,167 @@
+{
+ "date": "2026-12-17",
+ "run": {
+  "run_id": "0d04aa49-f618-39a5-0fbc-152edf69cd5e",
+  "status": "settled",
+  "start_time": "2026-12-17T12:58:28+08:00",
+  "timezone": "Asia/Shanghai",
+  "duration_s": 194.56,
+  "max_speed_kmh": 36.3,
+  "max_edge_angle_deg": 39.7,
+  "tempo": {
+   "value": 20,
+   "unit": "turns/min"
+  },
+  "turn_count": 31,
+  "avg_radius_m": 9.96,
+  "distance_m": 875.86,
+  "vertical_drop_m": 139.88,
+  "iq": 104,
+  "iq_dimensions": {
+   "timing": 110.3,
+   "pressure": 88.7,
+   "flow": 114.1,
+   "consistency": 95
+  },
+  "score_version": "unknown"
+ },
+ "segments": [
+  {
+   "index": 0,
+   "start_time": "2026-12-17T12:58:28+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 16,
+   "max_speed_kmh": 22.3,
+   "max_edge_angle_deg": 27.1,
+   "vertical_drop_m": 44.94,
+   "tempo": {
+    "value": 20.5,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 3.5213161435009526,
+   "iq": 93,
+   "iq_dimensions": {
+    "timing": 95.1,
+    "pressure": 92.8,
+    "flow": 103.3,
+    "consistency": 86.7
+   },
+   "diagnosis": {
+    "issue_id": "issue_lacking_top_half",
+    "title": "换完刃板头直接朝下，没画上半弧",
+    "affected_turns": 6,
+    "total_turns": 16,
+    "affected_ratio": 0.38,
+    "edge_bias": {
+     "label": "前后刃相当",
+     "value": "balanced"
+    },
+    "cause": "换刃后旋转引导不足，板头太早冲落线",
+    "next_try": "入弯时先画个小勾，然后再往下滑",
+    "courses": [
+     {
+      "id": "trick_upper_arc_line",
+      "name": "上半弧走线",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "skipped",
+    "skip_reason": "no_praisable_metric"
+   }
+  },
+  {
+   "index": 1,
+   "start_time": "2026-12-17T13:00:55+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 15,
+   "max_speed_kmh": 36.3,
+   "max_edge_angle_deg": 39.7,
+   "vertical_drop_m": 37.3,
+   "tempo": {
+    "value": 19.02,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 16.831920758594933,
+   "iq": 104,
+   "iq_dimensions": {
+    "timing": 110.3,
+    "pressure": 88.7,
+    "flow": 114.1,
+    "consistency": 95
+   },
+   "diagnosis": {
+    "issue_id": "issue_lacking_top_half",
+    "title": "换完刃就往山下冲，没有上半弧",
+    "affected_turns": 4,
+    "total_turns": 15,
+    "affected_ratio": 0.27,
+    "edge_bias": {
+     "label": "前后刃相当",
+     "value": "balanced"
+    },
+    "cause": "换刃后旋转引导不足，板头太早冲落线",
+    "next_try": "感受板头先往坡的侧面画，再往下走",
+    "courses": [
+     {
+      "id": "trick_upper_arc_line",
+      "name": "上半弧走线",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "弯里立刃保持稳了一些，这一段滑得心里更敞亮",
+    "why_good": "这一段最稳的那几个弯，板刃立起来能稳稳抓住雪面，弯中压力也没散掉，说明立刃保持有起色。",
+    "next_run": "试着翻板换刃起步，自然起身让板放平，再由髋部顺势跟上换刃"
+   }
+  }
+ ],
+ "report": {
+  "status": "generated",
+  "language": "zh",
+  "conclusion": "第 1 段弯尾转到横过滚落线，真够爽快。",
+  "headline": "换刃后板头急着转向山下，弯的前半段还没走圆",
+  "memory_headline": "31个弯，滑成一首短歌",
+  "next_focus": [
+   {
+    "name": "上半弧走线",
+    "summary": "提前换刃，让板头先朝雪道侧面走一段，再顺势转向山下。"
+   },
+   {
+    "name": "前脚入弯",
+    "summary": "换刃时前腿先弯曲，把重心给前脚，带着板头入弯。"
+   }
+  ],
+  "detailed_summary": "刚压上新刃，板头就朝山下冲，弯的前半段没绕出来，脚下能感到板子一下往下赶。",
+  "deep_dive": {
+   "cause_chain": "换刃后如果板头先转向山下，雪板会很快顺着坡冲下去，弯的前半段就来不及走圆。",
+   "data": "第1段16个弯里有6个、第2段15个弯里有4个，换刃后板头很快转向山下，前后刃都有，弯的前半段没走圆。",
+   "drills": "先看向下一个弯上半段的目标方向；换刃后及时立刃，用前腿膝盖带板头转向；滚落线前横切或向山上走线并逐渐加压；进滚落线保持稳定，再完成下半弧准备换刃。",
+   "skills": "换刃前半段控制走线的能力：让板头先朝雪道侧面走，把上半弧走饱满，雪板不直接冲向山下。"
+  },
+  "did_well": [
+   "第 1 段出弯把弯转足，横着切过滚落线，弯型闭合 97%。",
+   "第 1 段弯里转向来得又快又利索，转向速度 60 度/秒。"
+  ],
+  "improvement": {
+   "next_try": "换刃后先别急着让板头朝山下，趁还没到滚落线，用前腿膝盖带板头先朝雪道侧面走一段",
+   "why": "这样弯的前半段才能走圆，雪板不会一出弯就直接冲到山下。"
+  }
+ },
+ "notes": [
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。",
+  "对应课程的名称目前只有中文。"
+ ]
+}

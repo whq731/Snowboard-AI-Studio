@@ -267,18 +267,25 @@ def cmd_select(args) -> int:
     cfg = _cfg(args)
     conn = _open_db(args.db)
     try:
-        run = find_run(conn, args.date, run_id=args.run_id, run_index=args.run_index)
         rate = float(args.slowmo) if args.slowmo else 1.0
-        edl = build_edl(conn, date=args.date, preset_name=args.preset, cfg=cfg,
-                        run_id=args.run_id, run_index=int(run["run_index"]), sort=args.sort,
-                        playback_rate=rate, prefer_proxy=bool(args.proxy))
-        pid = args.project or f"{args.date}-r{int(run['run_index']):02d}-{args.preset}"
+        if args.all_runs:
+            edl = build_edl(conn, date=args.date, preset_name=args.preset, cfg=cfg,
+                            run_id=args.run_id, run_index=args.run_index, sort=args.sort,
+                            playback_rate=rate, prefer_proxy=bool(args.proxy), all_runs=True)
+            pid = args.project or f"{args.date}-day-{args.preset}"
+        else:
+            run = find_run(conn, args.date, run_id=args.run_id, run_index=args.run_index)
+            edl = build_edl(conn, date=args.date, preset_name=args.preset, cfg=cfg,
+                            run_id=args.run_id, run_index=int(run["run_index"]), sort=args.sort,
+                            playback_rate=rate, prefer_proxy=bool(args.proxy))
+            pid = args.project or f"{args.date}-r{int(run['run_index']):02d}-{args.preset}"
         pdir = Path(args.projects_dir) / pid
         p = save_edl(edl, pdir)
         digest = input_hash(edl)
         _upsert_project(conn, pid, args.date, args.preset, p, digest, "needs_review")
         with conn:
-            conn.execute("DELETE FROM candidate WHERE segment_key LIKE ?", (f"{run['run_id']}:%",))
+            for rid in sorted({c["run_id"] for c in edl["clips"]}):
+                conn.execute("DELETE FROM candidate WHERE segment_key LIKE ?", (f"{rid}:%",))
             for c in edl["clips"]:
                 conn.execute(
                     """INSERT INTO candidate(segment_key, asset_id, in_ms, out_ms, purpose, score,
@@ -630,6 +637,7 @@ def build_parser() -> argparse.ArgumentParser:
     sel.add_argument("--project", help="项目 id（默认 <date>-r<趟>-<preset>）")
     sel.add_argument("--sort", choices=["score", "chronological"], default=None,
                      help="默认取 preset 的 sort（多为 score；review_90s 为 chronological）")
+    sel.add_argument("--all-runs", action="store_true", help="跨当天所有趟选片（雪日集锦）")
     sel.add_argument("--slowmo", type=float, help="慢放倍率（0.5–1.0，例如 0.6 表示 0.6 倍速）")
     sel.add_argument("--proxy", action="store_true", help="使用 LRF 低清代理素材（快速预览/校时；成片勿用）")
     sel.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS))

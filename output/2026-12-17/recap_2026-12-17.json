@@ -1,0 +1,507 @@
+{
+  "date": "2026-12-17",
+  "generated_at": "2026-12-17T10:15:56.098271Z",
+  "source": {
+    "fetched_at": null,
+    "raw_path": "F:\\Snowboard-AI-Studio\\data\\raw\\heygo\\2026-12-17\\day.json"
+  },
+  "facts": {
+    "run_count": 15,
+    "total_distance_m": 13063.97,
+    "total_distance_km": 13.06,
+    "total_duration_s": 2717.2,
+    "total_turn_count": 529,
+    "best_iq": 115,
+    "max_speed_kmh": 47.9,
+    "max_edge_angle_deg": 52.8,
+    "score_versions": [
+      "unknown"
+    ],
+    "day_summary": null,
+    "day_conclusion": null,
+    "next_try": null
+  },
+  "runs": [
+    {
+      "run_index": 1,
+      "start_local": "2026-12-17T11:15:25+08:00",
+      "duration_s": 186.32,
+      "distance_m": 585.35,
+      "vertical_drop_m": 151.5,
+      "iq": 91,
+      "max_speed_kmh": 36.5,
+      "max_edge_angle_deg": 42.7,
+      "turn_count": 31,
+      "has_detail": true
+    },
+    {
+      "run_index": 2,
+      "start_local": "2026-12-17T11:25:01+08:00",
+      "duration_s": 406.72,
+      "distance_m": 966.24,
+      "vertical_drop_m": 151.15,
+      "iq": 97,
+      "max_speed_kmh": 43.1,
+      "max_edge_angle_deg": 39.5,
+      "turn_count": 32,
+      "has_detail": true
+    },
+    {
+      "run_index": 3,
+      "start_local": "2026-12-17T11:38:52+08:00",
+      "duration_s": 187.28,
+      "distance_m": 1020.95,
+      "vertical_drop_m": 151.17,
+      "iq": 104,
+      "max_speed_kmh": 38.1,
+      "max_edge_angle_deg": 44,
+      "turn_count": 38,
+      "has_detail": true
+    },
+    {
+      "run_index": 4,
+      "start_local": "2026-12-17T11:48:56+08:00",
+      "duration_s": 142.08,
+      "distance_m": 1009.38,
+      "vertical_drop_m": 152.66,
+      "iq": 104,
+      "max_speed_kmh": 42.3,
+      "max_edge_angle_deg": 48.4,
+      "turn_count": 27,
+      "has_detail": true
+    },
+    {
+      "run_index": 5,
+      "start_local": "2026-12-17T11:57:01+08:00",
+      "duration_s": 152.4,
+      "distance_m": 978.54,
+      "vertical_drop_m": 149.58,
+      "iq": 109,
+      "max_speed_kmh": 47.9,
+      "max_edge_angle_deg": 52.8,
+      "turn_count": 38,
+      "has_detail": true
+    },
+    {
+      "run_index": 6,
+      "start_local": "2026-12-17T12:05:37+08:00",
+      "duration_s": 144.64,
+      "distance_m": 982.95,
+      "vertical_drop_m": 151.23,
+      "iq": 111,
+      "max_speed_kmh": 46.6,
+      "max_edge_angle_deg": 44.7,
+      "turn_count": 36,
+      "has_detail": true
+    },
+    {
+      "run_index": 7,
+      "start_local": "2026-12-17T12:14:09+08:00",
+      "duration_s": 136.8,
+      "distance_m": 575.15,
+      "vertical_drop_m": 148.86,
+      "iq": 110,
+      "max_speed_kmh": 47.3,
+      "max_edge_angle_deg": 50.3,
+      "turn_count": 45,
+      "has_detail": true
+    },
+    {
+      "run_index": 8,
+      "start_local": "2026-12-17T12:22:27+08:00",
+      "duration_s": 160.92,
+      "distance_m": 937.51,
+      "vertical_drop_m": 148.18,
+      "iq": 105,
+      "max_speed_kmh": 38.9,
+      "max_edge_angle_deg": 46,
+      "turn_count": 34,
+      "has_detail": true
+    },
+    {
+      "run_index": 9,
+      "start_local": "2026-12-17T12:31:33+08:00",
+      "duration_s": 190.0,
+      "distance_m": 986.61,
+      "vertical_drop_m": 152.24,
+      "iq": 115,
+      "max_speed_kmh": 40.8,
+      "max_edge_angle_deg": 41.3,
+      "turn_count": 40,
+      "has_detail": true
+    },
+    {
+      "run_index": 10,
+      "start_local": "2026-12-17T12:41:09+08:00",
+      "duration_s": 143.24,
+      "distance_m": 985.95,
+      "vertical_drop_m": 150.9,
+      "iq": 102,
+      "max_speed_kmh": 41.5,
+      "max_edge_angle_deg": 47.2,
+      "turn_count": 38,
+      "has_detail": true
+    },
+    {
+      "run_index": 11,
+      "start_local": "2026-12-17T12:50:13+08:00",
+      "duration_s": 145.52,
+      "distance_m": 990.98,
+      "vertical_drop_m": 151.74,
+      "iq": 111,
+      "max_speed_kmh": 45.1,
+      "max_edge_angle_deg": 45.3,
+      "turn_count": 38,
+      "has_detail": true
+    },
+    {
+      "run_index": 12,
+      "start_local": "2026-12-17T12:58:28+08:00",
+      "duration_s": 194.56,
+      "distance_m": 875.86,
+      "vertical_drop_m": 139.88,
+      "iq": 104,
+      "max_speed_kmh": 36.3,
+      "max_edge_angle_deg": 39.7,
+      "turn_count": 31,
+      "has_detail": true
+    },
+    {
+      "run_index": 13,
+      "start_local": "2026-12-17T13:07:42+08:00",
+      "duration_s": 174.68,
+      "distance_m": 996.96,
+      "vertical_drop_m": 148.64,
+      "iq": 105,
+      "max_speed_kmh": 44.8,
+      "max_edge_angle_deg": 46.9,
+      "turn_count": 36,
+      "has_detail": true
+    },
+    {
+      "run_index": 14,
+      "start_local": "2026-12-17T13:18:12+08:00",
+      "duration_s": 134.16,
+      "distance_m": 546.84,
+      "vertical_drop_m": 141.53,
+      "iq": 110,
+      "max_speed_kmh": 45.9,
+      "max_edge_angle_deg": 50.2,
+      "turn_count": 30,
+      "has_detail": true
+    },
+    {
+      "run_index": 15,
+      "start_local": "2026-12-17T13:27:31+08:00",
+      "duration_s": 217.92,
+      "distance_m": 624.7,
+      "vertical_drop_m": 161.68,
+      "iq": 108,
+      "max_speed_kmh": 39.2,
+      "max_edge_angle_deg": 47.2,
+      "turn_count": 35,
+      "has_detail": true
+    }
+  ],
+  "highlights": [
+    "第1趟第1段：这一段弧线画得挺圆，弯形有起色滑完挺痛快",
+    "第1趟第2段：这一段转弯节奏稳了一些，滑完心里挺痛快"
+  ],
+  "diagnoses": [
+    {
+      "run_index": 1,
+      "seg": 1,
+      "issue_id": "issue_lacking_early_edge_change",
+      "title": "板子都冲下去了才想起换刃",
+      "affected_turns": 6,
+      "total_turns": 10
+    },
+    {
+      "run_index": 1,
+      "seg": 2,
+      "issue_id": "issue_lacking_early_edge_change",
+      "title": "每次都冲到滚落线才换，来不及啊",
+      "affected_turns": 3,
+      "total_turns": 8
+    },
+    {
+      "run_index": 2,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 5,
+      "total_turns": 9
+    },
+    {
+      "run_index": 3,
+      "seg": 1,
+      "issue_id": "issue_lacking_early_edge_change",
+      "title": "板子都冲下去了才想起换刃",
+      "affected_turns": 5,
+      "total_turns": 12
+    },
+    {
+      "run_index": 3,
+      "seg": 2,
+      "issue_id": "issue_kicking_back_foot",
+      "title": "板尾甩出去了，板头没先进弯",
+      "affected_turns": 4,
+      "total_turns": 26
+    },
+    {
+      "run_index": 4,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 4,
+      "total_turns": 6
+    },
+    {
+      "run_index": 4,
+      "seg": 3,
+      "issue_id": "issue_lacking_top_half",
+      "title": "板头入弯太急，直接往下扎",
+      "affected_turns": 3,
+      "total_turns": 12
+    },
+    {
+      "run_index": 5,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 5,
+      "total_turns": 10
+    },
+    {
+      "run_index": 6,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 8,
+      "total_turns": 18
+    },
+    {
+      "run_index": 7,
+      "seg": 1,
+      "issue_id": "issue_lacking_early_edge_change",
+      "title": "板子都冲下去了才想起换刃",
+      "affected_turns": 9,
+      "total_turns": 22
+    },
+    {
+      "run_index": 8,
+      "seg": 1,
+      "issue_id": "issue_lacking_early_edge_change",
+      "title": "板子都冲下去了才想起换刃",
+      "affected_turns": 4,
+      "total_turns": 6
+    },
+    {
+      "run_index": 8,
+      "seg": 2,
+      "issue_id": "issue_kicking_back_foot",
+      "title": "板尾甩出去了，板头没先进弯",
+      "affected_turns": 4,
+      "total_turns": 13
+    },
+    {
+      "run_index": 9,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 7,
+      "total_turns": 10
+    },
+    {
+      "run_index": 9,
+      "seg": 2,
+      "issue_id": "issue_kicking_back_foot",
+      "title": "板尾甩出去了，板头没先进弯",
+      "affected_turns": 8,
+      "total_turns": 30
+    },
+    {
+      "run_index": 10,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 6,
+      "total_turns": 10
+    },
+    {
+      "run_index": 11,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 12,
+      "total_turns": 20
+    },
+    {
+      "run_index": 12,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 6,
+      "total_turns": 16
+    },
+    {
+      "run_index": 12,
+      "seg": 2,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃就往山下冲，没有上半弧",
+      "affected_turns": 4,
+      "total_turns": 15
+    },
+    {
+      "run_index": 13,
+      "seg": 1,
+      "issue_id": "issue_lacking_early_edge_change",
+      "title": "板子都冲下去了才想起换刃",
+      "affected_turns": 3,
+      "total_turns": 12
+    },
+    {
+      "run_index": 13,
+      "seg": 2,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃就往山下冲，没有上半弧",
+      "affected_turns": 4,
+      "total_turns": 7
+    },
+    {
+      "run_index": 15,
+      "seg": 1,
+      "issue_id": "issue_lacking_top_half",
+      "title": "换完刃板头直接朝下，没画上半弧",
+      "affected_turns": 6,
+      "total_turns": 12
+    }
+  ],
+  "improvements": [
+    {
+      "name": "板子都冲下去了才想起换刃",
+      "summary": "第1趟第1段（6/10 弯）"
+    },
+    {
+      "name": "每次都冲到滚落线才换，来不及啊",
+      "summary": "第1趟第2段（3/8 弯）"
+    }
+  ],
+  "training_focus": [
+    {
+      "name": "前脚引导",
+      "summary": "换刃时前腿先弯曲，把重心交给前脚，带着板头入弯",
+      "source": "template_from_issue"
+    },
+    {
+      "name": "渐进立刃",
+      "summary": "立刃沿弧线逐步加大，不突然砸刃",
+      "source": "template_default"
+    },
+    {
+      "name": "完整弯形",
+      "summary": "从入弯到出弯走完整弧线",
+      "source": "template_default"
+    }
+  ],
+  "trend": [
+    {
+      "date": "2026-11-29",
+      "runs": 8,
+      "distance_km": 3.75,
+      "best_iq": 108,
+      "max_speed_kmh": 21.2,
+      "max_edge_angle_deg": 61.1
+    },
+    {
+      "date": "2026-11-30",
+      "runs": 13,
+      "distance_km": 5.95,
+      "best_iq": 98,
+      "max_speed_kmh": 19.9,
+      "max_edge_angle_deg": 36.6
+    },
+    {
+      "date": "2026-12-01",
+      "runs": 9,
+      "distance_km": 4.01,
+      "best_iq": 103,
+      "max_speed_kmh": 27.8,
+      "max_edge_angle_deg": 42.1
+    },
+    {
+      "date": "2026-12-03",
+      "runs": 12,
+      "distance_km": 5.79,
+      "best_iq": 104,
+      "max_speed_kmh": 32.2,
+      "max_edge_angle_deg": 48.6
+    },
+    {
+      "date": "2026-12-04",
+      "runs": 12,
+      "distance_km": 4.88,
+      "best_iq": 109,
+      "max_speed_kmh": 35.1,
+      "max_edge_angle_deg": 55.7
+    },
+    {
+      "date": "2026-12-06",
+      "runs": 17,
+      "distance_km": 6.58,
+      "best_iq": 108,
+      "max_speed_kmh": 33.7,
+      "max_edge_angle_deg": 51.4
+    },
+    {
+      "date": "2026-12-10",
+      "runs": 14,
+      "distance_km": 5.89,
+      "best_iq": 109,
+      "max_speed_kmh": 37.8,
+      "max_edge_angle_deg": 46.2
+    },
+    {
+      "date": "2026-12-11",
+      "runs": 11,
+      "distance_km": 4.79,
+      "best_iq": 106,
+      "max_speed_kmh": 37.9,
+      "max_edge_angle_deg": 46.2
+    },
+    {
+      "date": "2026-12-13",
+      "runs": 19,
+      "distance_km": 15.38,
+      "best_iq": 103,
+      "max_speed_kmh": 43.9,
+      "max_edge_angle_deg": 48.3
+    },
+    {
+      "date": "2026-12-15",
+      "runs": 17,
+      "distance_km": 15.42,
+      "best_iq": 117,
+      "max_speed_kmh": 44.6,
+      "max_edge_angle_deg": 53.9
+    },
+    {
+      "date": "2026-12-17",
+      "runs": 15,
+      "distance_km": 13.06,
+      "best_iq": 115,
+      "max_speed_kmh": 47.9,
+      "max_edge_angle_deg": 52.8
+    }
+  ],
+  "disclaimers": [
+    "IQ 与四维为 Heygo 展示分（可高于 100），score_version=unknown 时口径不明，不做跨版本绝对比较。",
+    "分段落差之和与整趟落差口径不同，不直接累加；整趟 tempo=0 不解释为没有转弯。",
+    "训练重点为本地模板建议，不是模型判断，也不代表 Heygo 官方结论。"
+  ],
+  "artifacts": {
+    "json": "F:\\Snowboard-AI-Studio\\output\\2026-12-17\\recap_2026-12-17.json",
+    "report_md": "F:\\Snowboard-AI-Studio\\output\\2026-12-17\\recap_2026-12-17.md",
+    "poster_png": "F:\\Snowboard-AI-Studio\\output\\2026-12-17\\poster_2026-12-17.png"
+  }
+}

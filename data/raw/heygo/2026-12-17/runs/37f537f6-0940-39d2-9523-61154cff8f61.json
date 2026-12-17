@@ -1,0 +1,175 @@
+{
+ "date": "2026-12-17",
+ "run": {
+  "run_id": "37f537f6-0940-39d2-9523-61154cff8f61",
+  "status": "settled",
+  "start_time": "2026-12-17T11:38:52+08:00",
+  "timezone": "Asia/Shanghai",
+  "duration_s": 187.28,
+  "max_speed_kmh": 38.1,
+  "max_edge_angle_deg": 44,
+  "tempo": {
+   "value": 14,
+   "unit": "turns/min"
+  },
+  "turn_count": 38,
+  "avg_radius_m": 11.26,
+  "distance_m": 1020.95,
+  "vertical_drop_m": 151.17,
+  "iq": 104,
+  "iq_dimensions": {
+   "timing": 118.6,
+   "pressure": 100.5,
+   "flow": 121.3,
+   "consistency": 101.7
+  },
+  "score_version": "unknown"
+ },
+ "segments": [
+  {
+   "index": 0,
+   "start_time": "2026-12-17T11:38:52+08:00",
+   "technique": "skidding",
+   "turn_shape": "j_turn",
+   "turn_count": 12,
+   "max_speed_kmh": 23.1,
+   "max_edge_angle_deg": 25.2,
+   "vertical_drop_m": 16.6,
+   "tempo": {
+    "value": 20.11,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 7.9910179777447325,
+   "iq": 83,
+   "iq_dimensions": {
+    "timing": 74.9,
+    "pressure": 67.8,
+    "flow": 95.1,
+    "consistency": 73.4
+   },
+   "diagnosis": {
+    "issue_id": "issue_lacking_early_edge_change",
+    "title": "板子都冲下去了才想起换刃",
+    "affected_turns": 5,
+    "total_turns": 12,
+    "affected_ratio": 0.42,
+    "edge_bias": {
+     "label": "前刃更多",
+     "value": "toe_more"
+    },
+    "cause": "视线没先转向下一滑向的目标",
+    "next_try": "出弯时向上「飘」一下，然后落到新刃上",
+    "courses": [
+     {
+      "id": "trick_early_edge_change",
+      "name": "更早立刃",
+      "kind": "trick",
+      "language": "zh"
+     },
+     {
+      "id": "trick_garland",
+      "name": "入刃训练",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "这一段立刃顺了一些，板刃贴住雪面滑得挺安心",
+    "why_good": "这一段最稳的那几个弯里，刃从入弯就一点点压进雪面，弯中也没松开，说明立刃流畅有起色。",
+    "next_run": "下一趟试着走刃大弯，入弯慢慢倾倒，让板刃自己带着走"
+   }
+  },
+  {
+   "index": 1,
+   "start_time": "2026-12-17T11:39:57+08:00",
+   "technique": "skidding",
+   "turn_shape": "s_turn",
+   "turn_count": 26,
+   "max_speed_kmh": 38.1,
+   "max_edge_angle_deg": 44,
+   "vertical_drop_m": 132.8,
+   "tempo": {
+    "value": 12.77,
+    "unit": "turns/min"
+   },
+   "avg_radius_m": 12.770625860280548,
+   "iq": 104,
+   "iq_dimensions": {
+    "timing": 118.6,
+    "pressure": 100.5,
+    "flow": 121.3,
+    "consistency": 101.7
+   },
+   "diagnosis": {
+    "issue_id": "issue_kicking_back_foot",
+    "title": "板尾甩出去了，板头没先进弯",
+    "affected_turns": 4,
+    "total_turns": 26,
+    "affected_ratio": 0.15,
+    "edge_bias": {
+     "label": "前刃更多",
+     "value": "toe_more"
+    },
+    "cause": "入弯不会用前脚踝膝胯先拧着把板头带出去，入弯只能拿后脚把板尾横扫开",
+    "next_try": "感受前脚「画」出弯的开头，后脚只是跟",
+    "courses": [
+     {
+      "id": "trick_front_foot_entry",
+      "name": "前脚入弯",
+      "kind": "trick",
+      "language": "zh"
+     }
+    ]
+   },
+   "highlight": {
+    "status": "ready",
+    "headline": "刃压得扎实了些，这几个弯滑完心里踏实不少",
+    "why_good": "这一段最稳的那几个弯，板刃立起后始终贴住雪面，说明压刃时脚下用力连贯，立刃保持有起色。",
+    "next_run": "从翻板换刃开始，先松踝膝把板底放平，再顺势压刃"
+   }
+  }
+ ],
+ "report": {
+  "status": "generated",
+  "language": "zh",
+  "conclusion": "第 2 段弯里速度平顺，前后刃也立得一样深，看着真带劲。",
+  "headline": "换刃一启动板尾先甩出去，这趟的弯还是连到了底",
+  "memory_headline": "44度立刃，弯里带点锋芒",
+  "next_focus": [
+   {
+    "name": "前脚入弯",
+    "summary": "换刃时前腿先弯曲，把重心给前脚，带着板头入弯。"
+   },
+   {
+    "name": "更早立刃",
+    "summary": "在板头冲向山下之前，就换到下一个刃上。"
+   }
+  ],
+  "detailed_summary": "换刃刚开始，后脚就把板尾扫出去，板头慢半拍才跟上方向，脚下会空一下；整趟的弯还是接着滑下来了。",
+  "deep_dive": {
+   "cause_chain": "换刃开始时后脚先发力去扫板尾，板头就没有先带出方向，转向由后脚抢先决定。",
+   "data": "第 2 段里，甩板尾都发生在前刃的弯上，共 4 个；后脚一动手，板尾先出去，板头慢半拍才跟上方向。",
+   "drills": "换刃时前腿膝盖和脚踝多弯一些，重心压前脚；入弯逐渐立刃，重心收到双脚之间；之后不要一直压着板头，后脚别左右踢。",
+   "skills": "换刃时靠前脚带动雪板入弯的能力，让板头带着方向启动转弯。"
+  },
+  "did_well": [
+   "第 2 段速度没怎么忽快忽慢，前后刃立得一样深，速度相似度 92%、立刃相似度 86%。",
+   "第 2 段后刃最大立刃角 39 度，那一下板子立得很深。"
+  ],
+  "improvement": {
+   "next_try": "把握住换刃刚开始那一下，前腿膝盖和脚踝先弯，重心压向前脚带板头入弯",
+   "why": "前脚先承住重心，板头先带出方向，后脚就不必抢着扫板尾。"
+  }
+ },
+ "notes": [
+  "时间带时区偏移，按滑行所在地的时区；timezone 为 IANA 时区名，缺失时为 UTC。",
+  "单位：速度 km/h（设备估算值）、角度为度、距离和落差为米、时长为秒、节奏为次/分钟（待算法确认）。",
+  "IQ 和四个维度（时机、施压、流畅性、一致性）为展示分，可以高于 100。",
+  "score_version 不同的分数口径可能不同，不要合并计算或直接比较；unknown 表示取不到。",
+  "值为 requires_pro 的字段需要 Heygo Pro。",
+  "报告正文保持生成时的语言，见 language 字段。",
+  "对应课程的名称目前只有中文。"
+ ]
+}
