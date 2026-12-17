@@ -268,16 +268,20 @@ def cmd_select(args) -> int:
     conn = _open_db(args.db)
     try:
         rate = float(args.slowmo) if args.slowmo else 1.0
+        view_override = _parse_view_arg(args.view) if args.view else None
+        auto_frame = False if args.no_auto_frame else None
         if args.all_runs:
             edl = build_edl(conn, date=args.date, preset_name=args.preset, cfg=cfg,
                             run_id=args.run_id, run_index=args.run_index, sort=args.sort,
-                            playback_rate=rate, prefer_proxy=bool(args.proxy), all_runs=True)
+                            playback_rate=rate, prefer_proxy=bool(args.proxy), all_runs=True,
+                            auto_frame=auto_frame, view_override=view_override)
             pid = args.project or f"{args.date}-day-{args.preset}"
         else:
             run = find_run(conn, args.date, run_id=args.run_id, run_index=args.run_index)
             edl = build_edl(conn, date=args.date, preset_name=args.preset, cfg=cfg,
                             run_id=args.run_id, run_index=int(run["run_index"]), sort=args.sort,
-                            playback_rate=rate, prefer_proxy=bool(args.proxy))
+                            playback_rate=rate, prefer_proxy=bool(args.proxy),
+                            auto_frame=auto_frame, view_override=view_override)
             pid = args.project or f"{args.date}-r{int(run['run_index']):02d}-{args.preset}"
         pdir = Path(args.projects_dir) / pid
         p = save_edl(edl, pdir)
@@ -305,12 +309,42 @@ def cmd_select(args) -> int:
             hud = c["hud"]
             print(f"  {c['clip_id']}  @{c['timeline_in_s']:6.2f}s  源[{c['source_in_s']:.2f}→{c['source_out_s']:.2f}]s  "
                   f"score={c['candidate_score']:.3f}  IQ={hud.get('iq')}  刃={hud.get('max_edge_angle_deg')}°  "
-                  f"速={hud.get('max_speed_kmh')}  asset={c['asset_id']}  [{c['mapping_status']}]")
+                  f"速={hud.get('max_speed_kmh')}  asset={c['asset_id']}  [{c['mapping_status']}]  "
+                  f"取景={_view_summary(c.get('view'))}")
         for w in edl.get("warnings") or []:
             print(f"  ! {w}")
     finally:
         conn.close()
     return 0
+
+
+def _parse_view_arg(text: str) -> dict:
+    """解析 --view "yaw,pitch,fov"。"""
+    parts = [p.strip() for p in str(text).replace("/", ",").split(",")]
+    if len(parts) != 3:
+        raise SnowboardError(f"--view 需要 yaw,pitch,fov 三个数字（当前 {text!r}）")
+    try:
+        yaw, pitch, fov = (float(x) for x in parts)
+    except ValueError as exc:
+        raise SnowboardError(f"--view 含非数字：{text!r}") from exc
+    if not (20 <= fov <= 170):
+        raise SnowboardError(f"--view 的 fov 必须在 20–170 之间（当前 {fov}）")
+    return {"yaw": yaw, "pitch": pitch, "fov": fov}
+
+
+def _view_summary(view) -> str:
+    """一句话描述 clip 的取景（静态或自动跟踪）。"""
+    if not isinstance(view, dict) or not view:
+        return "默认"
+    keys = view.get("keys")
+    if keys:
+        yaws = [float(k.get("yaw", 0.0)) for k in keys]
+        pitches = [float(k.get("pitch", 0.0)) for k in keys]
+        cov = view.get("rider_coverage")
+        cov_s = f" 骑手检出={cov}" if cov is not None else ""
+        return (f"自动跟踪 keys={len(keys)} yaw {yaws[0]:.0f}→{yaws[-1]:.0f}° "
+                f"pitch {pitches[0]:.0f}→{pitches[-1]:.0f}° fov={view.get('fov')}{cov_s}")
+    return f"静态 yaw={view.get('yaw')} pitch={view.get('pitch')} fov={view.get('fov')}"
 
 
 def _print_edl_preview(edl: dict) -> None:
@@ -323,7 +357,8 @@ def _print_edl_preview(edl: dict) -> None:
         hud = c["hud"]
         print(f"  {c['clip_id']}  timeline@{c['timeline_in_s']:6.2f}s  source[{c['source_in_s']}→{c['source_out_s']}]s  "
               f"playback_rate={c['playback_rate']}  HUD: IQ={hud.get('iq')} 刃={hud.get('max_edge_angle_deg')}° "
-              f"速={hud.get('max_speed_kmh')} km/h 弯={hud.get('turn_count')}  review={c.get('review_status')}")
+              f"速={hud.get('max_speed_kmh')} km/h 弯={hud.get('turn_count')}  review={c.get('review_status')}  "
+              f"取景={_view_summary(c.get('view'))}")
     for w in edl.get("warnings") or []:
         print(f"  ! {w}")
 
@@ -382,6 +417,27 @@ def cmd_adjust(args) -> int:
             if not (0 <= idx <= len(edl["clips"])):
                 raise SnowboardError("--move-to 越界")
             edl["clips"].insert(idx, clip)
+        # 改了源区间且该片段是自动跟踪取景 → 按新区间重算骑手关键帧（失败保留原 keys）
+        if ("source_in_s" in changed or "source_out_s" in changed) and isinstance(clip.get("view"), dict) and clip["view"].get("auto"):
+            row = conn.execute("SELECT path FROM asset WHERE asset_id = ?", (clip["asset_id"],)).fetchone()
+            if row is not None and row["path"]:
+                from .edl import _resolve_clip_view
+                view, vwarn = _resolve_clip_view(
+                    _cfg(args), asset_path=row["path"], src_in=clip["source_in_s"],
+                    src_out=clip["source_out_s"], canvas=edl["canvas"],
+                    auto_frame=True, view_override=None,
+                )
+                if view.get("keys"):
+                    clip["view"] = view
+                    print(f"  [adjust] 已按新源区间重新跟踪骑手取景（{_view_summary(view)}）")
+                elif vwarn:
+                    print(f"  ! 取景未更新：{vwarn}")
+            # 没重算成功也要保证旧 keys 不越界：裁掉超出新区间的关键帧（之后保持最后一帧取景）
+            dur_new = float(clip["source_out_s"]) - float(clip["source_in_s"])
+            old_keys = clip["view"].get("keys") or []
+            kept = [k for k in old_keys if isinstance(k, dict) and float(k.get("t", 0.0)) <= dur_new + 1e-6]
+            if kept and len(kept) != len(old_keys):
+                clip["view"]["keys"] = kept
         recompute_timeline(edl)
         errs = validate_edl(edl)
         if errs:
@@ -638,6 +694,8 @@ def build_parser() -> argparse.ArgumentParser:
     sel.add_argument("--sort", choices=["score", "chronological"], default=None,
                      help="默认取 preset 的 sort（多为 score；review_90s 为 chronological）")
     sel.add_argument("--all-runs", action="store_true", help="跨当天所有趟选片（雪日集锦）")
+    sel.add_argument("--view", help='强制静态取景 "yaw,pitch,fov"（默认：OSV 素材自动跟踪骑手）')
+    sel.add_argument("--no-auto-frame", action="store_true", help="关闭 OSV 自动取景，用配置里的静态取景")
     sel.add_argument("--slowmo", type=float, help="慢放倍率（0.5–1.0，例如 0.6 表示 0.6 倍速）")
     sel.add_argument("--proxy", action="store_true", help="使用 LRF 低清代理素材（快速预览/校时；成片勿用）")
     sel.add_argument("--projects-dir", default=str(DEFAULT_PROJECTS))

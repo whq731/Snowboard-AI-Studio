@@ -30,3 +30,8 @@ media/
 data/catalog.sqlite*
 projects/
 logs/
+
+# YOLO 权重（按需自动下载，不入库）
+models/*.pt
+models/Ultralytics/
+data/cache/

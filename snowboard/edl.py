@@ -216,6 +216,66 @@ def _clip_evidence(ev: dict) -> dict:
     return ev
 
 
+def _resolve_clip_view(
+    cfg: dict,
+    *,
+    asset_path: Optional[str],
+    src_in: float,
+    src_out: float,
+    canvas: dict,
+    auto_frame: Optional[bool],
+    view_override: Optional[dict],
+) -> tuple[dict, Optional[str]]:
+    """决定一条 clip 的 view：静态 {yaw,pitch,fov} 或自动跟踪 {fov, keys:[...]}。
+
+    默认对真实存在的 .osv 素材开启自动跟踪（YOLO 检测骑手 → 多关键帧取景）；
+    失败或素材不是 OSV 时回退到静态取景（``cfg.default_view``）。
+    """
+    if view_override:
+        return dict(view_override), None
+    static = dict(cfg.get("default_view") or {"yaw": 0.0, "pitch": 0.0, "fov": 90.0})
+    is_osv = bool(asset_path) and str(asset_path).lower().endswith(".osv")
+    want_auto = auto_frame is True or (auto_frame is None and is_osv and Path(str(asset_path)).exists())
+    if not want_auto:
+        return static, None
+    if not is_osv:
+        return static, None
+    framing = cfg.get("framing") or {}
+    fov = float(framing.get("fov", 100.0))
+    tx = float(framing.get("target_x", 0.72))
+    ty = float(framing.get("target_y", 0.53))
+    try:
+        from . import panorama
+
+        res = panorama.auto_view(
+            str(asset_path), float(src_in), float(src_out),
+            fov=fov, target_x=tx, target_y=ty,
+            size=(int(canvas["width"]), int(canvas["height"])),
+            sample_dt=float(framing.get("sample_dt", 0.5)),
+            smooth=int(framing.get("smooth", 3)),
+            min_area_frac=float(framing.get("min_area_frac", 0.01)),
+        )
+    except Exception as exc:  # 自动取景失败不应阻断 EDL 生成
+        return static, f"{Path(str(asset_path)).name} [{src_in:.1f}–{src_out:.1f}s] 自动取景失败，回退静态取景：{exc}"
+    keys = res.get("keys") or []
+    if not keys:
+        return static, (f"{Path(str(asset_path)).name} [{src_in:.1f}–{src_out:.1f}s] "
+                        f"自动取景未检测到骑手（coverage={res.get('coverage')}），回退静态取景")
+    view = {
+        "auto": True,
+        "fov": float(res.get("fov", fov)),
+        "target_x": tx,
+        "target_y": ty,
+        "rider_coverage": res.get("coverage"),
+        "keys": keys,
+    }
+    warn = None
+    cov = res.get("coverage")
+    if isinstance(cov, (int, float)) and cov < 0.6:
+        warn = f"{Path(str(asset_path)).name} [{src_in:.1f}–{src_out:.1f}s] 骑手检出率偏低（{cov}），取景可能漂移"
+    return view, warn
+
+
 def build_edl(
     conn,
     *,
@@ -230,11 +290,15 @@ def build_edl(
     playback_rate: float = 1.0,
     prefer_proxy: bool = False,
     all_runs: bool = False,
+    auto_frame: Optional[bool] = None,
+    view_override: Optional[dict] = None,
     now: Optional[datetime] = None,
 ) -> dict:
     """生成一条竖屏成片的 EDL v1（并返回 dict，不写文件）。
 
     ``prefer_proxy=True``：使用 LRF 低清代理素材（仅用于快速预览）。
+    ``auto_frame``：None=对真实 .osv 素材自动跟踪骑手（默认）；False=静态取景；True=强制尝试。
+    ``view_override``：强制静态取景 {"yaw","pitch","fov"}，优先于自动取景。
     """
     from .config import get_preset
     from .sync import asset_windows_from_db, filter_proxy_assets, load_latest_calibration
@@ -368,6 +432,12 @@ def build_edl(
             "highlight_headline": (seg.highlight or {}).get("headline"),
             "diagnosis_title": (seg.diagnosis or {}).get("title"),
         }
+        view, view_warn = _resolve_clip_view(
+            cfg, asset_path=(piece.path if piece else None), src_in=src_in, src_out=src_out,
+            canvas=canvas, auto_frame=auto_frame, view_override=view_override,
+        )
+        if view_warn:
+            warnings.append(view_warn)
         clips.append({
             "clip_id": f"{date}-r{int(seg.run_index):02d}-s{seg.idx:02d}",
             "asset_id": piece.asset_id,
@@ -379,7 +449,7 @@ def build_edl(
             "source_out_s": src_out,
             "timeline_in_s": round(timeline_in, 3),
             "playback_rate": rate,
-            "view": {"yaw": 0, "pitch": 0, "fov": 90},
+            "view": view,
             "stats_scope": "source_segment",
             "hud": hud,
             "telemetry_start": seg.start_local,
@@ -487,6 +557,39 @@ def validate_edl(edl: dict) -> list[str]:
             errs.append(f"{pre}.stats_scope 必须为 source_segment")
         if not isinstance(c.get("hud"), dict):
             errs.append(f"{pre}.hud 必须为对象")
+        view = c.get("view")
+        if view is not None:
+            if not isinstance(view, dict):
+                errs.append(f"{pre}.view 必须为对象")
+            elif "keys" in view:
+                keys = view.get("keys")
+                if not isinstance(keys, list) or not keys:
+                    errs.append(f"{pre}.view.keys 必须为非空数组")
+                else:
+                    last_t = None
+                    dur = so - si
+                    for j, k in enumerate(keys):
+                        if not isinstance(k, dict):
+                            errs.append(f"{pre}.view.keys[{j}] 必须为对象")
+                            continue
+                        ok_num = True
+                        for f in ("t", "yaw", "pitch", "fov"):
+                            if not isinstance(k.get(f), (int, float)):
+                                errs.append(f"{pre}.view.keys[{j}].{f} 必须为数字")
+                                ok_num = False
+                        if not ok_num:
+                            continue
+                        if float(k["t"]) < -0.01 or float(k["t"]) > dur + 0.5:
+                            errs.append(f"{pre}.view.keys[{j}].t={k['t']} 超出片段范围 0–{dur:.2f}s")
+                        if last_t is not None and float(k["t"]) < last_t - 1e-6:
+                            errs.append(f"{pre}.view.keys 必须按 t 升序")
+                        last_t = float(k["t"])
+                        if not (20 <= float(k["fov"]) <= 170):
+                            errs.append(f"{pre}.view.keys[{j}].fov 必须在 20–170 之间")
+            else:
+                for f in ("yaw", "pitch", "fov"):
+                    if not isinstance(view.get(f), (int, float)):
+                        errs.append(f"{pre}.view.{f} 必须为数字")
     return errs
 
 

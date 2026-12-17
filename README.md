@@ -17,7 +17,7 @@ Heygo 滑行数据（分段级）× DJI Osmo 360 视频 → 自动选片 → HUD
 
 > 2026-12-17 起 `DESIGN.md` v1.0 是唯一设计基线，新代码在根目录 `snowboard/` 包（SQLite 目录 + 素材索引 + 时间校准 + 竖屏 EDL v1 + 1080×1920 成片）。旧 `snowboard.py` / `src/snowboard_studio/` 保留可运行（150 条单测中含旧版 96 条）。
 
-依赖：Python ≥ 3.10、ffmpeg/ffprobe（libx264 + libass）、ExifTool（推荐，缺了会降级）、可选 DJI Studio（仅导出 `.OSV` 时需要）。
+依赖：Python ≥ 3.10、ffmpeg/ffprobe（libx264 + libass）、ExifTool（推荐，缺了会降级）。`.OSV` 直出竖屏成片走开源 osvcut（`out/research/osvcut`，Apache-2.0，需仓库 `.venv`：torch CUDA、opencv、ultralytics），**不再依赖 DJI Studio**（仅作可选对照/兜底）。自动取景权重 `models/yolo11n.pt` 缺失时会自动下载（GitHub）。
 
 ```powershell
 # 1) Heygo 归档入库（离线 JSON；data/raw/heygo 已有 10 天 132 趟，旧 data/heygo 会自动原样迁移）
@@ -31,6 +31,10 @@ python -m snowboard sync --date 2026-12-15 --anchor "137@2026-12-15T12:20:49+08:
 
 # 4) 生成 30s 竖屏 EDL（tiktok_15s / tiktok_30s / tiktok_60s）
 python -m snowboard select --date 2026-12-15 --preset tiktok_30s --run-index 7
+#   · OSV 素材默认自动取景：YOLO 检测离相机最近的骑手 → 每 0.5s 一个关键帧把人物放在画面偏右
+#     （给左上 HUD 留位），EDL 里写入 view.keys；可用 --view "yaw,pitch,fov" 强制静态取景，
+#     --no-auto-frame 关闭跟踪（回退 configs/presets.json 的 default_view）
+#   · 雪日集锦（跨趟）：加 --all-runs（每个入选项取覆盖最长的素材）
 
 # 5) 预览 / dry-run ffmpeg 命令 / 渲染成片（输出 output/<date>/<project>.mp4）
 python -m snowboard preview --project 2026-12-15-r07-tiktok_30s --commands
@@ -40,6 +44,7 @@ python -m snowboard render --project 2026-12-15-r07-tiktok_30s --offline
 # 6) 人工修剪 / 确认：改入出点、倍速、顺序；review_status 记录 adjusted/confirmed
 python -m snowboard adjust --project 2026-12-15-r07-tiktok_30s --clip 2026-12-15-r07-s03 --source-in 140 --source-out 146
 python -m snowboard confirm --project 2026-12-15-r07-tiktok_30s
+#   改了源区间且该段是自动跟踪取景时，adjust 会按新区间重算骑手关键帧（失败保留旧 keys 并裁剪越界帧）
 #   其它 preset：tiktok_15s / tiktok_30s / tiktok_60s / review_90s（技术复盘 90s，chronological）
 #   select --slowmo 0.6 可整片慢放（0.5–2.0 倍速）
 
@@ -51,9 +56,9 @@ python -m snowboard demo
 python -m snowboard demo --bookends
 ```
 
-- 配置在 `configs/presets.json`（时区、竖屏预设、评分权重、渲染/HUD 默认）。测试：`python -m unittest discover -s tests -p "test_*.py"`（162 条）。
+- 配置在 `configs/presets.json`（时区、竖屏预设、评分权重、渲染/HUD 默认、`framing` 自动取景参数、`default_view` 静态取景）。测试：`python -m unittest discover -s tests -p "test_*.py"`。
 - `recap` 海报只允许替换照片区，其余版式/文字/数据不变；训练重点为本地模板建议，非模型判断。
-- 当前阻塞：缺一份 2026-12-15 真实 Osmo 360 素材做真实时间轴/校准实测，详见 [docs/V1_PROGRESS.md](docs/V1_PROGRESS.md)。
+- 真实素材已验证：2026-12-17 雪日（15 趟 Heygo + 3 段真实 OSV）闭环出片，见 [docs/V1_PROGRESS.md](docs/V1_PROGRESS.md) §9/§10。
 
 ---
 

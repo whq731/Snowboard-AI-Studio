@@ -213,3 +213,30 @@ python -m unittest discover -s tests -p "test_*.py"
 - 测试：165 条全过（新增跨趟 EDL、日卡、panorama spec 3 条；归档计数更新为 11 天 147 趟 21 明细 60 段）
 
 **已知限制**：本次未校准相机时差（delta=0 假设，`uncalibrated` 警告）；待用人工锚点（如起滑/摔倒瞬间）校准后可复跑。选片只覆盖 4 段素材对应的时间窗；其余时段标 `none` 并提示。
+
+---
+
+## 10. 自动取景：修复「成片里看不到人和滑行」（2026-12-17 晚）
+
+**问题**：§9 的成片默认取景 `yaw=0, pitch=0, fov=90`（osvcut flat 模式朝相机前方/下坡方向），但实际相机装法下骑手在相机**后方**（等距柱状全景里约 lon −120°～−170°），成片只有雪道和远处路人。
+
+**根因**：osvcut 的 `flat` 取景与 `equirect` 在同一相机系（M 只做水平校正），所以 `yaw = 等距柱状 lon`、`pitch = 等距柱状 lat`；默认 0/0 等于看向骑手背后。另外骑手相对相机的位置会随转弯/持杆摆动，10s 内漂移可达 50°，固定 yaw/pitch 也不够。
+
+**方案（`tools/auto_frame.py` + `snowboard/panorama.py::auto_view`）**：
+1. 每 0.5s 从 OSV 解一帧 1440×720 等距柱状全景（osvcut 的 `FrameReader`/`Lens.sample`/`level_frames`），水平滚动 180° 把接缝移到正前方；
+2. YOLO11n（`models/yolo11n.pt`，5.4MB，缺失自动下载）检测 `person`，取**面积最大**且 ≥ 全景 1% 的框（骑手离相机最近，面积 ~6%；其他雪友 <0.5%），框心 → 等距柱状 lon/lat → 骑手方向；
+3. 缺失样本线性插值、yaw 解卷绕、3 点滑动平均；
+4. 按 `configs/presets.json → framing` 把骑手放到画面 `(target_x=0.72, target_y=0.53)`（偏右给左上 HUD 留位），用精确旋转求解每个关键帧的 `(yaw, pitch)`（`solve_view`），`fov=100`（竖屏水平 100°/垂直 ~129°）；
+5. 结果写入 EDL `clip.view = {auto, fov, target_x, target_y, rider_coverage, keys:[{t,yaw,pitch,fov}...]}`（21 个关键帧/10s 片段），osvcut spec 用 `keys` 插值（`interp_kf`，yaw 走最短弧）；
+6. 缓存 `data/cache/framing/<sha1>.json`；`select` 时自动执行（仅真实存在的 `.osv`），失败/未检出骑手时回退 `default_view` 并写 warning；
+7. 人工覆盖：`select --view "yaw,pitch,fov"` 强制静态取景，`select --no-auto-frame` 关闭跟踪；
+8. `adjust` 改了源区间且该段是自动跟踪取景时，按新区间重跑跟踪（失败保留旧 keys 并裁掉越界帧）。
+
+**验证**（2026-12-17 雪日集锦，3 段各 10s：0076 22–32s / 0075 15–25s / 0074 82–92s）：
+- 三段骑手检出率均 `1.0`（20/20 采样）；成片抽帧 `out/osv_eval/v3_2s/6s/9s/12s/16s/19s/22s/26s/29s.png`、拼图 `v3_sheet.png`：骑手全身（头到雪板）始终在画面右侧，HUD 在左侧基本无遮挡（仅四维行边缘轻触手臂）
+- 成片：`output/2026-12-17/2026-12-17-day-tiktok_30s-cards.mp4` — 33.221s / 1080×1920@30 / h264+aac / 46.3MB / verified=True
+- 测试：186 条全过（新增 `tests/test_v1_framing.py` 21 条：spec keys、view 校验、静态回退、自动取景接入、EDL 指纹变化、CLI `--view` 解析、adjust 重跟踪/失败保留 keys）
+
+**更正**：§9 写的「渲染总耗时 2m33s」不准确；本次实测 osvcut flow 接缝在 RTX 4060 Ti 上 1080×1920@30 约 1.2 s/帧（fps=30 时步进 2 → 25fps 输出），10s 片段约 5 分钟，3 段 + 卡片 + 拼接合计 **14m42s**（`out/osv_eval/render_1217_v3.log`）。
+
+**依赖提醒**：自动取景和 osvcut 都在仓库 `.venv` 下跑（torch cu128、opencv、numpy、`ultralytics`）；`.venv` 缺失时 `auto_view` 失败会回退静态取景并提示。`models/*.pt` 不入库（`.gitignore`）。

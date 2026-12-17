@@ -8,21 +8,33 @@
       "max_clip_s": 8.0,
       "min_clip_s": 2.5,
       "max_clips": 3,
-      "canvas": {"width": 1080, "height": 1920, "fps": 30}
+      "canvas": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30
+      }
     },
     "tiktok_30s": {
       "target_duration_s": 30.0,
       "max_clip_s": 10.0,
       "min_clip_s": 3.0,
       "max_clips": 4,
-      "canvas": {"width": 1080, "height": 1920, "fps": 30}
+      "canvas": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30
+      }
     },
     "tiktok_60s": {
       "target_duration_s": 60.0,
       "max_clip_s": 12.0,
       "min_clip_s": 3.0,
       "max_clips": 6,
-      "canvas": {"width": 1080, "height": 1920, "fps": 30}
+      "canvas": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30
+      }
     },
     "review_90s": {
       "target_duration_s": 90.0,
@@ -30,15 +42,19 @@
       "min_clip_s": 4.0,
       "max_clips": 6,
       "sort": "chronological",
-      "canvas": {"width": 1080, "height": 1920, "fps": 30}
+      "canvas": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30
+      }
     }
   },
   "scoring_weights": {
-    "iq": 0.30,
+    "iq": 0.3,
     "flow": 0.25,
-    "edge": 0.20,
+    "edge": 0.2,
     "timing": 0.15,
-    "consistency": 0.10
+    "consistency": 0.1
   },
   "render": {
     "video_codec": "libx264",
@@ -51,5 +67,19 @@
     "safe_margin_x": 84,
     "safe_margin_top": 190,
     "safe_margin_bottom": 430
+  },
+  "framing": {
+    "fov": 100.0,
+    "target_x": 0.72,
+    "target_y": 0.53,
+    "sample_dt": 0.5,
+    "smooth": 3,
+    "min_area_frac": 0.01,
+    "note": "OSV 自动取景（tools/auto_frame.py）：YOLO 检测最近人物作为骑手，把骑手放到画面 (target_x, target_y)（偏右给左上 HUD 留位），fov 为竖屏水平视场角；sample_dt 为采样间隔秒。"
+  },
+  "default_view": {
+    "yaw": 0.0,
+    "pitch": 0.0,
+    "fov": 90.0
   }
 }

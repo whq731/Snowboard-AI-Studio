@@ -344,6 +344,7 @@ def render_edl(
                         src, float(clip["source_in_s"]), float(clip["source_out_s"]), intermediate,
                         size=(w, h), fps=fps, yaw=float(view.get("yaw", 0.0)),
                         pitch=float(view.get("pitch", 0.0)), fov=float(view.get("fov", 90.0)),
+                        keys=view.get("keys"),
                         stabilize=osv_stabilize, seam=osv_seam, python_exe=osv_python,
                         timeout=osv_timeout, workdir=temp_dir,
                     )
